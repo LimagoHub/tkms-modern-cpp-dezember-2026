@@ -1,0 +1,24 @@
+{
+  // Rechtschreibpruefung Deutsch und Englisch (Fachbegriffe bleiben englisch).
+  // Braucht die Erweiterungen aus extensions.json.
+  "cSpell.language": "de-DE,en",
+  "cSpell.enabledFileTypes": { "markdown": true },
+  "cSpell.languageSettings": [
+    {
+      "languageId": "markdown",
+      "locale": "*",
+      "dictionaries": ["cpp", "cmake", "powershell"]
+    }
+  ],
+  // Code in Markdown nicht pruefen: Codebloecke und `inline code`.
+  "cSpell.ignoreRegExpList": [
+    "/^\\s*```[\\s\\S]*?^\\s*```/gm",
+    "/`[^`\\n]*`/g"
+  ],
+  "cSpell.words": [
+    "RAII", "constexpr", "consteval", "noexcept", "nodiscard", "nullptr", "decltype",
+    "fallthrough", "jthread", "godbolt", "MinGW", "MSVC", "CLion", "CMake", "UBSan",
+    "ASan", "TSan", "Sanitizer", "Sanitizern", "Deleter", "Deleters", "lvalue", "rvalue",
+    "xvalue", "prvalue", "CTAD", "SFINAE", "Konzeptheft", "Lambdas", "Funktor", "Funktoren"
+  ]
+}
