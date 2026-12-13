@@ -472,5 +472,6 @@ Themen aus dem C++14-Kurs von 2021, die in den Bausteinen keinen eigenen Platz h
 | [`A6-function-bind`](examples/A6-function-bind/) | Lambda statt `bind`; `remove_if` ohne `erase`; Kosten von `std::function` | C++11/14 |
 | [`A7-unordered-hash`](examples/A7-unordered-hash/) | Schlüssel als Typ; schlechter Hash, der nur mit GCC auffällt | C++11, structured bindings C++17 |
 | [`A8-variadic`](examples/A8-variadic/) | Rekursion (C++11) gegen Fold Expression (C++17) | C++11/17 |
+| [`A9-stateful-functor`](examples/A9-stateful-functor/) | Zustandsbehaftetes Funktionsobjekt mit `for_each`: Ergebnis über Rückgabewert, `std::ref` oder Lambda einsammeln | C++11 |
 
 Die Beispiele bauen mit GCC 13.1 und MSVC 19.41. Wo sich die Ausgaben unterscheiden (A2, A6, A7), ist das Absicht und in der README des Beispiels erklärt.
