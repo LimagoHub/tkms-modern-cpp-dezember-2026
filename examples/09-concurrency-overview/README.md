@@ -145,7 +145,7 @@ called“. In `after` werden alle drei eingesammelt.
 
 ### e-visibility: Die Warteschleife, die verschwindet
 
-Pfad: [`e-visibility/before`](e-visibility/before/main.cpp), [`e-visibility/after`](e-visibility/after/main.cpp)
+Pfad: [`e-visibility/before`](e-visibility/before/main.cpp), [`e-visibility/after`](e-visibility/after/main.cpp), [`e-visibility/after-cv`](e-visibility/after-cv/main.cpp)
 
 Ein Schwein wird gefüttert. Das Füttern läuft in einem Hintergrund-Thread
 und dauert bis zu fünf Sekunden, danach wiegt das Schwein ein Kilo mehr.
@@ -167,6 +167,16 @@ streichen.
 In `after` ist `gewicht_` ein `std::atomic<int>` (C++11). `volatile` wäre
 die falsche Antwort (siehe Stolpersteine). Außerdem gehört der
 Fütterungs-Thread dem Schwein, statt mit `detach` verloren zu gehen.
+
+`after` wartet aber immer noch aktiv: Die Schleife lastet einen Kern aus,
+bis das Schwein satt ist. `after-cv` wartet mit `std::condition_variable`
+(C++11): `warte_auf_gewicht(11)` schläft, bis die Fütterung mit
+`notify_all` weckt. `gewicht_` ist dort wieder ein `int`, geschützt durch ein
+Mutex. Drei Punkte, die man sehen muss: `wait` mit Prädikat (fängt lost
+und spurious wakeups ab), die Änderung unter dem Mutex (auch wenn sie
+atomar wäre, sonst kann sie zwischen Prüfung und Einschlafen fallen) und
+`unique_lock`, weil `wait` das Mutex beim Schlafen freigibt. Ausführlicher
+in Anhang A4.
 
 ### f-bank-lock: Das Geld, das verschwindet
 

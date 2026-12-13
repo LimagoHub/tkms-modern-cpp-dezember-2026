@@ -42,6 +42,6 @@ int main() {
     schwein.print();
     schwein.fuettern();
     schwein.print();
-    while (schwein.gewicht() < 11) {}    // aktives Warten; besser: condition_variable (A4)
+    while (schwein.gewicht() < 11) {}    // aktives Warten; ohne: siehe after-cv
     schwein.print();
 }
