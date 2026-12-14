@@ -18,6 +18,7 @@ Eingabe, die während der Berechnung überschrieben wird.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | Ausgangscode mit Out-Parametern, zwei falsche Werte |
+| [`solution/`](solution/main.cpp) | Lösung mit Rückgabe per Wert, beide Kanäle `const` |
 
 ## Übung
 
