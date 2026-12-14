@@ -1043,6 +1043,39 @@ benannten Objekt einen Ausdruck, der an `T&&` bindet. Ob dann verschoben
 wird, entscheidet die Klasse: Hat sie einen Move-Konstruktor, wird er
 gewählt, sonst der Kopierkonstruktor.
 
+**Wertkategorien: lvalue, xvalue, prvalue (C++11).** Jeder Ausdruck hat
+neben seinem Typ eine Wertkategorie. Sie beantwortet zwei Fragen: Bezeichnet
+der Ausdruck ein Objekt mit Identität, also eines, das man an seiner Adresse
+wiederfindet? Und darf man ihm die Ressourcen wegnehmen?
+
+| Kategorie | Identität | darf verschoben werden | Beispiele |
+|---|---|---|---|
+| lvalue | ja | nein | `dev`, `*p`, `buf[i]`, Aufruf einer Funktion mit Rückgabe `T&` |
+| xvalue | ja | ja | `std::move(dev)`, Aufruf einer Funktion mit Rückgabe `T&&` |
+| prvalue | nein | ja | `42`, `DeviceHandle{}`, Aufruf einer Funktion mit Rückgabe `T` |
+
+Oberbegriffe: *glvalue* heißt „hat Identität“ (lvalue oder xvalue),
+*rvalue* heißt „darf verschoben werden“ (xvalue oder prvalue). Der xvalue
+(„eXpiring value“) liegt in beiden: ein existierendes Objekt, das danach
+niemand mehr braucht. Genau das erzeugt `std::move`. Aus dem lvalue `dev`
+wird der xvalue `std::move(dev)`, und weil `T&&` an rvalues bindet, wählt
+die Überladungsauflösung den Move-Konstruktor. Das Objekt selbst bleibt,
+wo es ist, und lebt weiter.
+
+Weitere xvalues, die einem im Alltag begegnen:
+
+- Memberzugriff auf ein rvalue-Objekt: `std::move(frame).payload`, auch
+  `make_frame().payload` (für nicht statische Datenmember, die keine
+  Referenzen sind; so seit C++17, als Defect Report CWG 616 auch für
+  ältere Standards).
+- Indexzugriff auf ein Array, das selbst ein rvalue ist.
+- Ab C++17 *temporary materialization*: Ein prvalue ist zunächst nur eine
+  Vorschrift, wie ein Objekt zu initialisieren ist. Erst wenn ein Objekt
+  gebraucht wird, etwa beim Binden an eine Referenz oder bei
+  `DeviceHandle{}.is_open()`, entsteht ein temporäres Objekt, und der
+  Ausdruck wird zum xvalue. Deshalb gibt es bei
+  `DeviceHandle h = DeviceHandle{};` seit C++17 weder Kopie noch Move.
+
 **Die beiden Move-Operationen.** Für ein Handle um einen `int`-Deskriptor:
 
 ```cpp
@@ -1105,6 +1138,39 @@ Ausnahmen: Ein verlassener `std::unique_ptr` oder `std::shared_ptr` ist
 garantiert leer. Bei eigenen Typen legt der Autor den Zustand fest, und für
 Ressourcen-Handles sollte es „leer“ sein.
 
+**Was einen Namen hat, ist ein lvalue.** Ein Parameter vom Typ
+`DeviceHandle&&` ist im Rumpf ein lvalue, obwohl sein Typ eine
+rvalue-Referenz ist. Der Typ sagt, woran der Parameter gebunden werden
+konnte, die Kategorie sagt, wie man den Namen benutzen darf. Wer weiter
+verschieben will, schreibt im Rumpf wieder `std::move`:
+
+```cpp
+auto attach(DeviceHandle&& h) -> void {
+    handles_.push_back(h);              // kompiliert nicht: h ist ein lvalue
+    handles_.push_back(std::move(h));   // xvalue: Move
+}
+```
+
+In einem Template mit forwarding reference tritt `std::forward<T>(h)` an
+die Stelle von `std::move` (siehe Anhang zu `std::forward` im Skript).
+
+**Die Kategorie lässt sich sichtbar machen.** `decltype` auf einen
+geklammerten Ausdruck (C++11) liefert für einen lvalue `T&`, für einen
+xvalue `T&&` und für einen prvalue `T`. Im Seminar zeigt das ein
+`static_assert`, ohne dass ein Programm laufen muss:
+
+```cpp
+DeviceHandle dev;
+static_assert(std::is_same<decltype((dev)), DeviceHandle&>::value, "lvalue");
+static_assert(std::is_same<decltype((std::move(dev))), DeviceHandle&&>::value, "xvalue");
+static_assert(std::is_same<decltype((DeviceHandle{})), DeviceHandle>::value, "prvalue");
+```
+
+Die doppelten Klammern sind nötig. `decltype(dev)` ohne sie liefert den
+deklarierten Typ der Variablen, nicht die Kategorie des Ausdrucks.
+`std::is_same` steht in `<type_traits>`, die Kurzform `std::is_same_v`
+gibt es ab C++17.
+
 **`noexcept` entscheidet, ob Container verschieben.** `std::vector` muss
 beim Wachsen die Elemente umziehen und dabei zusagen, bei einer Exception
 den alten Zustand zu behalten. Das kann es nur, wenn der Move nicht wirft.
@@ -1145,6 +1211,9 @@ MSVC.
 Weglassung der Kopie und erzwingt einen Move. GCC warnt mit
 `-Wpessimizing-move` (in `-Wall`) und, wo das `std::move` nur überflüssig
 ist, mit `-Wredundant-move` (in `-Wextra`).
+Der Grund: Weggelassen werden darf die Kopie nur, wenn `return` den
+Namen eines lokalen Objekts zurückgibt (NRVO). `std::move(x)` ist kein
+Name mehr, sondern ein xvalue.
 
 **Ein selbst geschriebener Destruktor schaltet Move ab.** Wer den
 Destruktor oder eine Kopieroperation deklariert, bekommt keine impliziten
@@ -1250,6 +1319,44 @@ herausgeben, liefern `const T*` oder `const T&`.
 wie `adjust(i, value)`, die ablehnt, wenn die Sortierung verletzt würde, ist
 etwas anderes als ein Setter, der jeden Wert annimmt.
 
+**Fachliche Operationen statt eines Setters pro Feld.** Hängt eine Regel an
+mehreren Feldern, kann ein einzelner Setter sie nicht prüfen. Die Regel
+„Puls nicht länger als Periode“ zeigt das: Wer mit `setPeriod()` und
+`setPulse()` von 10 ms/5 ms auf 4 ms/2 ms umstellen will, verletzt sie
+zwischendurch, wenn er die Periode zuerst setzt. Je nach Reihenfolge lehnt
+der Setter einen gültigen Endzustand ab, oder er nimmt einen ungültigen
+Zwischenzustand an. Die Abhilfe ist eine Operation, die das Ganze ändert:
+
+```cpp
+using std::chrono::microseconds;               // C++11
+
+class PwmChannel {
+public:
+    PwmChannel(microseconds period, microseconds pulse);
+    [[nodiscard]] auto setTiming(microseconds period,   // C++17
+                                 microseconds pulse) -> bool;  // prüft beide zusammen
+    auto enable() -> void;
+    auto disable() -> void;
+private:
+    microseconds period_;
+    microseconds pulse_;
+    bool enabled_ = false;                     // C++11
+};
+```
+
+Dasselbe gilt für Zustände. `enable()` und `disable()` sagen, was
+passiert, und können prüfen, ob der Übergang erlaubt ist. Ein
+`setEnabled(bool)` oder gar `setState(State)` erlaubt jeden Übergang und
+schiebt die Prüfung zum Aufrufer.
+
+In der Literatur zum Domain-Driven Design heißt eine Klasse, die nur Daten
+mit Gettern und Settern trägt und deren Regeln woanders stehen, *anemic
+domain model* (Martin Fowler, 2003); das Gegenstück, in dem die Klasse ihre
+Regeln selbst durchsetzt, *rich domain model*. Die Begriffe stammen aus der
+Geschäftsanwendung, nicht aus hardwarenahem Code, die Beobachtung passt
+trotzdem: Ein Setter pro Feld ist das Kennzeichen einer Klasse, die ihre
+Invariante nicht kennt.
+
 **Invariante durch Repräsentation.** Manchmal lässt sich eine Regel durch
 die Wahl der gespeicherten Größe ganz erledigen: Wer den Tastgrad in Prozent
 speichert und den Puls daraus berechnet, kann keinen Puls haben, der länger
@@ -1279,11 +1386,56 @@ Nachricht, die über eine Schnittstelle geht, oder eine Abbildung eines
 Hardware-Registers, ist ehrlicher ein `struct` mit öffentlichen Feldern.
 Private Member mit Getter und Setter ohne Prüfung schützen nichts.
 
+**Welche Regel, welches Mittel.** Ob ein Setter passt, hängt davon ab, was
+geschützt werden soll:
+
+| Lage | Mittel | Setter? |
+|------|--------|---------|
+| keine Invariante, reine Daten | `struct` mit öffentlichen Feldern | nein |
+| Regel an einem Feld | eigener Typ (`enum class`, starker Typ), der nur gültige Werte zulässt | trivial oder überflüssig |
+| Regel über mehrere Felder oder Zustandsübergänge | fachliche Operation (`setTiming`, `enable`) | nein |
+| Wert soll sich nicht ändern | Werte per Konstruktor, Änderung durch neues Objekt | nein |
+
+Die zweite Zeile verdient einen Blick: Ein Setter, der einen Bereich prüft
+(`setBaud(int)` mit Liste erlaubter Werte), ist besser als keiner. Besser
+noch ist ein Parametertyp, der den falschen Wert nicht zulässt. Dann hat der
+Setter nichts mehr zu prüfen und kann nicht mehr scheitern. Ob er dann
+überhaupt nötig ist, entscheidet wieder die Tabelle.
+
+**Aggregate und der Standard.** Ein `struct` ohne Konstruktor, ohne private
+Member und ohne virtuelle Funktionen ist ein Aggregat und lässt sich mit
+`{}` initialisieren. Default member initializers (`int timeout = 100;`)
+gibt es seit C++11, im Aggregat aber erst seit C++14; unter C++11 ist ein
+solches `struct` kein Aggregat mehr. Designated initializers
+(`Config{.baud = Baud::b9600}`) sind Standard erst ab C++20. GCC hat sie im
+C++-Modus schon früher als Erweiterung akzeptiert, MSVC erst mit
+`/std:c++20`. Wer mehrere Compiler bedienen muss, sollte sich unterhalb von
+C++20 nicht darauf verlassen.
+
 **Kosten.** Ein `struct` mit einem `int` wird wie ein `int` übergeben.
 Geprüft für GCC 13, x86-64 Linux, `-O2`: `f(Channel, Gain)` erzeugt
 denselben Code wie `f(int, int)`. `std::chrono::microseconds` hat einen
 64-Bit-Zähler. Wer Speicher sparen muss, wählt den Zählertyp selbst:
 `std::chrono::duration<std::int32_t, std::micro>`.
+
+**Ein trivialer Setter kostet nichts, ein fehlender spart nichts.** Eine
+Memberfunktion, die im Klassenrumpf definiert ist, ist implizit `inline`
+(schon in C++98). `inline` regelt zunächst nur, dass die Definition in
+mehreren Übersetzungseinheiten stehen darf. Ob der Aufruf tatsächlich
+eingesetzt wird, entscheidet der Optimierer; bei einer Funktion, die nur
+ein Feld zuweist, tut er das mit `-O2` bzw. `/O2` praktisch immer, bei GCC
+in der Regel schon mit `-O1`. Ausnahmen, bei denen ein echter Aufruf übrig
+bleibt:
+
+- Debug-Builds (`-O0`, `/Od`): Dort wird nichts eingesetzt.
+- Definition in der `.cpp`-Datei: Ohne Link-Time Optimization (`-flto`,
+  `/GL` mit `/LTCG`) sieht der Aufrufer den Rumpf nicht. Über eine
+  DLL-/Shared-Object-Grenze hilft auch LTO nicht.
+- `virtual`, wenn über Zeiger oder Referenz aufgerufen und der Compiler den
+  dynamischen Typ nicht kennt.
+
+Performance ist also weder ein Argument für den Setter noch gegen ihn. Die
+Frage ist allein, ob er eine Regel durchsetzt.
 
 ## Fallstricke
 
@@ -1306,6 +1458,31 @@ Compilefehler zerstört es die Aussage von `const`.
 **Neukonfiguration über `init()`.** Wer zusätzlich zum Konstruktor ein
 `init()` behält, hat wieder halbe Zustände. Neukonfiguration ist eine
 Zuweisung eines neuen Objekts.
+
+**Unveränderlich durch `const`-Member.** Wer „keine Setter“ mit
+`const int period_;` umsetzt, verliert die Zuweisung: Der implizite
+Zuweisungsoperator wird als gelöscht definiert, Move-Zuweisung auch. Damit
+geht genau die Neukonfiguration durch Zuweisung eines neuen Objekts nicht
+mehr, und der Typ taugt nur eingeschränkt für Container. Unveränderlich von
+außen heißt: private Member ohne Setter, nicht `const`-Member.
+
+**Der Setter als Reserve für später.** Das Argument „im Setter kann ich
+später eine Prüfung einbauen, ohne die Aufrufer zu ändern“ stimmt für den
+Quelltext. Binärkompatibel ist das nur, wenn der Setter in der `.cpp`
+definiert ist. Ein Setter im Header ist in den Code der Aufrufer
+eingesetzt; eine neue Prüfung wirkt erst, wenn alle neu übersetzt sind. Und
+eine geänderte Darstellung ändert auch das Speicherlayout, denn die
+privaten Member stehen im Header. Ohne Pimpl ist also neu zu übersetzen,
+Setter hin oder her. Bei internen Klassen ist die Reserve meist nicht
+nötig; bei einer stabilen Bibliotheksschnittstelle kann sie es sein, dann
+aber bewusst und in der `.cpp`, und um den Preis, dass der Aufruf ohne LTO
+nicht mehr eingesetzt wird.
+
+**Neue Prüfung, alte Aufrufer.** Bekommt ein bisher trivialer Setter eine
+Prüfung, hat er plötzlich einen Fehlerfall. Die Aufrufer wissen davon
+nichts. Ein `void`-Setter, der stillschweigend ablehnt, ist schlimmer als
+keiner; die Signatur muss sich ändern (`[[nodiscard]] bool`, C++17), und
+damit sind die Aufrufer doch anzufassen.
 
 **Rückgabewerte, die niemand prüft.** Eine Änderungsfunktion, die ablehnt,
 nützt nur, wenn der Aufrufer das merkt. `[[nodiscard]]` (C++17) lässt den
@@ -2483,14 +2660,24 @@ vergessen kann, gibt es nicht mehr.
 
 **Was daran stimmt:** Private Member und Zugriffsfunktionen erlauben, die
 Darstellung später zu ändern, ohne die Aufrufer anzufassen. Das ist ein
-echter Vorteil.
+echter Vorteil, allerdings nur im Quelltext: Neu übersetzt werden muss
+trotzdem, weil die privaten Member im Header stehen (Abschnitt Typen und
+Invarianten, Fallstricke).
+
+Richtig ist auch, dass ein Setter nichts kostet. Im Klassenrumpf definiert
+ist er implizit `inline` und wird mit Optimierung eingesetzt. Wer Setter
+mit Performance ablehnt, argumentiert falsch und wird zu Recht widerlegt.
+Ein echter Aufruf bleibt nur im Debug-Build, bei Definition in der `.cpp`
+ohne LTO, über DLL-Grenzen und bei `virtual`.
 
 **Was nicht stimmt:** Dass sie dadurch etwas schützen. Ein Setter, der
 jeden Wert annimmt, ist ein öffentliches Feld mit mehr Schreibarbeit. Der
 Zweck der Kapselung ist, dass ein Objekt nur gültige Zustände annimmt. Ein
 Typ ohne Invariante darf ein `struct` mit öffentlichen Feldern sein, ein Typ
 mit Invariante braucht Änderungsfunktionen, die sie prüfen, und keine
-Setter.
+Setter. Hängt die Regel an mehreren Feldern, kann sie ein Setter pro Feld
+gar nicht prüfen; dann braucht es eine Operation, die das Ganze ändert
+(`setTiming(period, pulse)` statt `setPeriod` und `setPulse`).
 
 **Woran man es nachprüft:** Für jeden Setter fragen: Welche Regel prüft er?
 Fällt die Antwort „keine“ aus, schützt die Kapselung nichts, und das Feld

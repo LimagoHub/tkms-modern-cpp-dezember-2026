@@ -210,6 +210,33 @@ if (conn_send(conn.get(), buf.get(), n, fail) != 0) return false;  // kein Clean
 
 Die Freigabe läuft in umgekehrter Reihenfolge der Deklaration. Das garantiert die Sprache, nicht die Disziplin.
 
+So sieht das für den Fall aus, dass das zweite Senden scheitert. Die senkrechten Balken sind die Lebensdauern der drei Besitzer:
+
+```mermaid
+sequenceDiagram
+    participant S as send_report
+    participant f as f : FilePtr
+    participant buf as buf : BufPtr
+    participant conn as conn : ConnPtr
+    S->>f: fopen(path)
+    activate f
+    S->>buf: new char[256]
+    activate buf
+    S->>conn: conn_open()
+    activate conn
+    S->>conn: zweites conn_send scheitert
+    Note over S: return false
+    S->>conn: Destruktor ruft conn_close
+    deactivate conn
+    S->>buf: Destruktor ruft delete[]
+    deactivate buf
+    S->>f: Destruktor ruft fclose
+    deactivate f
+    Note over S,conn: Bei jedem return dieselbe Reihenfolge, rückwärts zur Konstruktion. Zerstört wird nur, was schon konstruiert ist.
+```
+
+Beim Ausstieg „keine Datei“ ist nur `f` konstruiert, und zwar leer. Ein leerer `unique_ptr` ruft seinen Deleter nicht auf, es wird also auch kein `fclose(nullptr)` versucht.
+
 **Frage an dich:** Welcher `return` in `before` räumt nicht alles auf? Wie lange hast du gesucht?
 
 ### Beispiel c: Besitzen und benutzen in einer Klasse
@@ -346,6 +373,16 @@ auto put(T&& arg) -> void {
 ```
 
 `std::move` castet immer, `std::forward` nur, wenn das Argument ein rvalue war. Beide bewegen nichts. Was passiert, entscheidet wie bei `std::move` der Konstruktor, der danach ausgewählt wird.
+
+Der Weg eines Arguments durch `put`, links der Aufruf, rechts die Überladung von `push_back`, die am Ende gewählt wird:
+
+```mermaid
+flowchart LR
+    A1["put(f)<br/>lvalue"] --> T1["T = Frame#amp;"] --> P1["Frame#amp; #amp;#amp;<br/>wird Frame#amp;"] --> F1["std::forward#lt;T#gt;(arg)<br/>bleibt lvalue"] --> K1["push_back(const Frame#amp;)<br/>Kopie"]
+    A2["put(Frame{})<br/>rvalue"] --> T2["T = Frame"] --> P2["Frame#amp;#amp;"] --> F2["std::forward#lt;T#gt;(arg)<br/>wird rvalue"] --> K2["push_back(Frame#amp;#amp;)<br/>Move"]
+```
+
+In der oberen Zeile entscheidet reference collapsing, in der unteren gibt es nichts zu kollabieren. `std::forward<T>` ist in beiden Zeilen derselbe Ausdruck, nur `T` ist verschieden.
 
 Mit variadischen Templates (C++11) geht das für beliebig viele Argumente. So sieht ein `emplace` in einem Ringpuffer mit festem Speicher aus, ohne Heap:
 

@@ -84,6 +84,25 @@ In `after` enthält ein `Frame` ein `std::array<char, 32>` (C++11). Das
 Anlegen kopiert die Daten, 40 Bytes pro Frame. Dafür gehört jedem Frame
 seine Nachricht, so lange er lebt.
 
+```mermaid
+flowchart TB
+    subgraph vorher["before: Frame merkt sich nur die Adresse"]
+        direction LR
+        q0["queue[0]<br/>Zeiger + Länge"] --> rx["rx_buf<br/>enthält zuletzt MSG 2"]
+        q1["queue[1]<br/>Zeiger + Länge"] --> rx
+        q2["queue[2]<br/>Zeiger + Länge"] --> rx
+    end
+    subgraph nachher["after: Frame enthält seine Daten"]
+        direction LR
+        rx2["rx_buf<br/>wird überschrieben"] -. "kopiert beim Anlegen" .-> p0["queue[0]<br/>MSG 0"]
+        rx2 -.-> p1["queue[1]<br/>MSG 1"]
+        rx2 -.-> p2["queue[2]<br/>MSG 2"]
+    end
+    vorher ~~~ nachher
+```
+
+Oben hängt die Lebensdauer jedes Frames an `rx_buf`, ohne dass der Typ `Frame` das verrät. Unten hängt sie an nichts mehr außer am Frame selbst.
+
 Frage im Seminar: Was passiert in `before`, wenn die Warteschlange länger
 lebt als der Empfangspuffer?
 

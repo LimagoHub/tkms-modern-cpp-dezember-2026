@@ -133,6 +133,31 @@ Fragen im Seminar: Woran erkennt man in `Table`, welcher Zeiger besitzt und
 welcher nur benutzt? Was ginge schief, wenn man die Member `connection` und
 `resultSet` in der Deklaration vertauscht?
 
+Zum Nachlesen nach der Diskussion: Wer in der Fassade wen besitzt.
+
+```mermaid
+flowchart LR
+    subgraph T["Table"]
+        direction TB
+        c["connection<br/>unique_ptr"]
+        s["statement<br/>unique_ptr"]
+        r["resultSet<br/>unique_ptr"]
+        m["resultSetMetaData<br/>optional, Wert im Objekt"]
+    end
+    C["db::Connection"]
+    S["db::Statement"]
+    R["db::ResultSet"]
+    D[("db::Database")]
+    c ==>|besitzt allein| C
+    s ==>|besitzt allein| S
+    r ==>|besitzt allein| R
+    C -.->|shared_ptr| D
+    S -.->|shared_ptr| D
+    R -.->|shared_ptr| D
+```
+
+Dicke Pfeile sind alleiniger Besitz (`unique_ptr`), gestrichelte geteilter Besitz (`shared_ptr`). Die Metadaten liegen als Wert im `optional` innerhalb von `Table` und brauchen keinen Pfeil. Die Referenzen aus den `get`-Funktionen fehlen im Bild absichtlich: Sie besitzen nichts und ändern an keiner Lebensdauer etwas. Von den gezeichneten Membern wird `resultSetMetaData` zuerst zerstört und `connection` zuletzt, umgekehrt zur Deklaration.
+
 ## Übung
 
 Pfad: [`exercises/01-ownership-raii`](../../exercises/01-ownership-raii/). Aufgabenstellung in

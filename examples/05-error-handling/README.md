@@ -94,6 +94,32 @@ Abbruch: Lesefehler
 belegt geblieben: Sperren 0, Deskriptoren 0, Puffer 0
 ```
 
+Der Fehlerpfad für Sensor 5, bei dem `dev.read` wirft:
+
+```mermaid
+sequenceDiagram
+    participant M as main, try/catch
+    participant A as read_all
+    participant R as read_block(5)
+    M->>A: read_all(bad, 3)
+    A->>R: read_block(5)
+    activate R
+    R->>R: BusLock lock: bus_lock
+    R->>R: Device dev{5}: dev_open
+    R->>R: take_buffer(): buf_take
+    R->>R: dev.read wirft „Lesefehler“
+    Note over R: stack unwinding, rückwärts zur Konstruktion
+    R->>R: ~PoolBuffer: buf_give
+    R->>R: ~Device: dev_close
+    R->>R: ~BusLock: bus_unlock
+    deactivate R
+    R--xA: Exception, kein return
+    A--xM: Exception, read_all bricht ab
+    M->>M: catch: „Abbruch: Lesefehler“
+```
+
+Die Aufräumarbeit ist dieselbe wie in `a-cleanup-cascade/after` bei einem `return`, nur der Weg hinaus ist ein anderer. Würfe dagegen schon der Konstruktor von `Device`, liefe `~Device` nicht: Ein Objekt, dessen Konstruktor nicht fertig geworden ist, wird nicht zerstört. Aufgeräumt würde dann nur `BusLock`, und mehr ist zu diesem Zeitpunkt auch nicht zu tun.
+
 Fragen im Seminar: Wo steht in `b-exceptions` noch ein `if`, das einen
 Fehler erkennt, und warum dort? Und: Was müsste sich ändern, wenn ein
 fehlerhafter Sensor übersprungen statt die ganze Messung abgebrochen werden

@@ -50,6 +50,33 @@ Keine. Anhang zum Nachlesen.
   freigegeben. Der Rückverweis gehört in einen `weak_ptr` (oder, wenn die
   Eltern die Kinder sicher überleben, in einen rohen Zeiger oder eine Referenz).
 
+Der Cache aus `after` und der `make_shared`-Fall im Bild. Jeder `shared_ptr` und jeder `weak_ptr` besteht aus zwei Zeigern, auf das Objekt und auf den Kontrollblock. Gezeichnet ist nur der zum Kontrollblock.
+
+```mermaid
+flowchart LR
+    subgraph benutzt["solange COM3 benutzt wird"]
+        direction LR
+        a["a : shared_ptr"] --> cb
+        b["b : shared_ptr"] --> cb
+        w["cache[COM3] : weak_ptr"] -.-> cb
+        subgraph blk1["make_shared: ein Block"]
+            cb["Kontrollblock<br/>use_count 2, weak 1"]
+            d["Device COM3<br/>offen"]
+        end
+    end
+    subgraph danach["nach dem letzten shared_ptr"]
+        direction LR
+        w2["cache[COM3] : weak_ptr"] -.-> cb2
+        subgraph blk2["Block noch belegt"]
+            cb2["Kontrollblock<br/>use_count 0, weak 1"]
+            d2["Device COM3<br/>zerstört, close gelaufen"]
+        end
+    end
+    benutzt ~~~ danach
+```
+
+Links halten `a` und `b` das Gerät, der Cache zählt nur mit. Rechts ist der letzte `shared_ptr` weg: `Device` ist zerstört, COM3 geschlossen, aber der Speicherblock bleibt belegt, bis auch der `weak_ptr` im Cache verschwindet. Mit `std::shared_ptr<Device>(new Device(...))` wären Objekt und Kontrollblock zwei Allokationen, und der Speicher des Objekts würde sofort frei. Die Zählerstände sind die Sicht des Standards (`use_count()`); wie eine Implementierung den weak-Zähler intern führt, ist ihre Sache.
+
 ## Diskussionspunkte
 
 - Braucht ihr geteiltes Eigentum überhaupt? Oft gibt es einen klaren

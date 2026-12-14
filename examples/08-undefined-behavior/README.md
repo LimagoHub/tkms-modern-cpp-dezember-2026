@@ -111,6 +111,24 @@ mingw-release: Obergrenze: 0 (erwartet 20), scratch[7] = -7
 Im Debug-Build steht der alte Wert noch auf dem Stack. Im Release-Build hat
 der Compiler den Speicher anders verwendet.
 
+```mermaid
+sequenceDiagram
+    participant M as main
+    participant L as temporäres Limits
+    participant H as hi : const int&
+    M->>L: read_limits() liefert {10, 20}
+    activate L
+    M->>H: upper(...) bindet hi an L.hi
+    Note over M,H: Ende des vollständigen Ausdrucks, also beim Semikolon
+    M->>L: Temporäres Objekt wird zerstört
+    deactivate L
+    M->>M: scratch[] belegt den Stack neu
+    M->>H: printf liest hi
+    Note over H: undefined behavior: hi zeigt in ein totes Objekt
+```
+
+Eine `const`-Referenz verlängert die Lebensdauer eines temporären Objekts nur, wenn sie direkt daran gebunden wird (`const Limits& l = read_limits();`). Hier steht `upper` dazwischen. Der Compiler sieht nur, dass eine Referenz zurückkommt, nicht, worauf sie zeigt.
+
 In `after` gibt `upper` einen `int` zurück. Wer eine Referenz braucht,
 hält das Ergebnis von `read_limits()` in einer eigenen Variablen; die lebt
 bis zum Ende des Blocks, und eine Referenz in sie hinein ist sicher. GCC ab 13 warnt
