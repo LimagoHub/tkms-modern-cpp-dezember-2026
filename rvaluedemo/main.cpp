@@ -1,33 +1,47 @@
 #include <iostream>
 #include <string>
+#include <memory>
+
+class Foo {
+public:
+    Foo() {
+        std::cout << "Foo created" << std::endl;
+    }
+    ~Foo() {
+        std::cout << "Foo destroyed" << std::endl;
+    }
+
+    auto bar()-> void
+    {
+        std::cout << "Bar called" << std::endl;
+    }
+};
 
 
 
-int y = 0;
+std::shared_ptr<Foo> forth;
+auto main()-> int{
 
-const int &getY() {
-    return y;
-}
 
-void ausgabe(int &a) {
-    std::cout << "Lvalue " << a << std::endl;
-}
 
-void ausgabe(int &&a) {
-    std::cout << "Rvalue " << a << std::endl;
-}
+    auto fritz = std::make_unique<Foo>();
 
-int sinnDesLebens() {
-    return 42;
-}
+    std::shared_ptr<Foo> ptr = std::move(fritz);
+    std::cout << ptr.use_count() << std::endl;
 
-int main() {
+    auto  other = ptr;
+    std::cout << ptr.use_count() << std::endl;
 
-    std::string s = "Hello World";
-    std::string s2 = std::move(s);
+    {
+        auto third = ptr;
+        std::cout << ptr.use_count() << std::endl;
+    }
 
-    std::cout << s << std::endl;
-    std::cout << s2 << std::endl;
+    std::cout << ptr.use_count() << std::endl;
 
+    forth = ptr;
+    std::cout << ptr.use_count() << std::endl;
+
+    std::cout << "Ende" << std::endl;
     return 0;
 }
