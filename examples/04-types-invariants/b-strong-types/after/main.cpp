@@ -5,18 +5,18 @@
 
 using std::chrono::milliseconds;
 
-void set_timeout(milliseconds timeout) {     // std::chrono: C++11
+auto set_timeout(milliseconds timeout) -> void {     // std::chrono: C++11
     std::printf("  Timeout: %lld ms\n", static_cast<long long>(timeout.count()));
 }
 
 struct Channel { explicit Channel(int v) : value{v} {} int value; };
 struct Gain    { explicit Gain(int v) : value{v} {} int value; };
 
-void configure(Channel channel, Gain gain) {
+auto configure(Channel channel, Gain gain) -> void {
     std::printf("  Kanal %d mit Verstaerkung %d\n", channel.value, gain.value);
 }
 
-int main() {
+auto main() -> int {
     using namespace std::chrono_literals;     // 2s, 500ms: C++14
     const auto watchdog = 2s;
     set_timeout(watchdog);                    // seconds -> milliseconds, verlustfrei

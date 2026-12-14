@@ -6,7 +6,7 @@
 
 using namespace std::chrono_literals;   // 5s, 200ms: ab C++14
 
-bool wait_for_device(std::chrono::milliseconds timeout) {
+auto wait_for_device(std::chrono::milliseconds timeout) -> bool {
     std::printf("warte %lld ms auf das Geraet\n", static_cast<long long>(timeout.count()));
     return timeout > 0ms;
 }
@@ -16,7 +16,7 @@ struct PortConfig {
     std::chrono::milliseconds retry_delay;
 };
 
-int main() {
+auto main() -> int {
     PortConfig cfg{5s, 200ms};
 
     wait_for_device(cfg.read_timeout);   // s -> ms: verlustfrei, 5000 ms

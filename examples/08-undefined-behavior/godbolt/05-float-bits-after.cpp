@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <cstring>
 
-std::uint32_t float_bits(float v) {
+auto float_bits(float v) -> std::uint32_t {
     std::uint32_t w;
     std::memcpy(&w, &v, sizeof w);
     return w;

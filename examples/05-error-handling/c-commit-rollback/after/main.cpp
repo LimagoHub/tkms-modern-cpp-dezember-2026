@@ -10,7 +10,7 @@ struct GainTable {
     std::array<int, 4> gain;   // C++11
 };
 
-bool apply(GainTable& t, const Update* u, int n) {
+auto apply(GainTable& t, const Update* u, int n) -> bool {
     GainTable next = t;                              // Kopie
     for (int i = 0; i < n; ++i) {
         if (u[i].channel < 0 || u[i].channel > 3) return false;
@@ -21,11 +21,11 @@ bool apply(GainTable& t, const Update* u, int n) {
     return true;
 }
 
-void print(const GainTable& t) {
+auto print(const GainTable& t) -> void {
     std::printf("  Verstaerkungen: %d %d %d %d\n", t.gain[0], t.gain[1], t.gain[2], t.gain[3]);
 }
 
-int main() {
+auto main() -> int {
     GainTable table = {{1, 1, 1, 1}};
     const Update batch[] = {{0, 4}, {1, 8}, {2, 32}, {3, 2}};
     const bool ok = apply(table, batch, 4);

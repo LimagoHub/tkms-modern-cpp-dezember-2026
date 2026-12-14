@@ -13,11 +13,11 @@ constexpr unsigned long samples_per_channel{1000000};
 
 class SampleTotal {
 public:
-    void add(unsigned long n) {
+    auto add(unsigned long n) -> void {
         std::lock_guard<std::mutex> lock{m_};
         total_ += n;
     }
-    unsigned long value() const {
+    auto value() const -> unsigned long {
         std::lock_guard<std::mutex> lock{m_};
         return total_;
     }
@@ -26,14 +26,14 @@ private:
     unsigned long total_{0};
 };
 
-void acquire_channel(SampleTotal& total) {
+auto acquire_channel(SampleTotal& total) -> void {
     unsigned long local{0};              // gehoert nur diesem Thread
     for (unsigned long i = 0; i < samples_per_channel; ++i)
         ++local;
     total.add(local);                    // einmal teilen, unter der Sperre
 }
 
-int main() {
+auto main() -> int {
     SampleTotal total;
     std::thread ch1{acquire_channel, std::ref(total)};
     std::thread ch2{acquire_channel, std::ref(total)};

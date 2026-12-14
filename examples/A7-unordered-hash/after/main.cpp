@@ -9,18 +9,18 @@
 struct BusAddress {
     std::uint8_t bus;
     std::uint8_t address;   // 7 Bit
-    friend bool operator==(BusAddress a, BusAddress b) { return a.bus == b.bus && a.address == b.address; }
+    friend auto operator==(BusAddress a, BusAddress b) -> bool { return a.bus == b.bus && a.address == b.address; }
 };
 
 // Zwei Bytes passen verlustfrei in einen size_t: ein perfekter Hash.
 // Allgemeiner Fall: Einzel-Hashes mischen (hash_combine-Muster), nie multiplizieren.
 struct BusAddressHash {
-    std::size_t operator()(BusAddress k) const noexcept {
+    auto operator()(BusAddress k) const noexcept -> std::size_t {
         return std::hash<unsigned>{}((unsigned{k.bus} << 8) | k.address);
     }
 };
 
-int main() {
+auto main() -> int {
     std::unordered_map<BusAddress, std::string, BusAddressHash> devices;
     for (std::uint8_t addr = 0x08; addr < 0x78; ++addr) {
         devices[{0, addr}] = "sensor";

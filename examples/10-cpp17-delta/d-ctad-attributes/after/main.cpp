@@ -17,7 +17,7 @@ enum class Parity { none, even, odd };
 
 class Port {
 public:
-    [[nodiscard]] bool configure(std::uint32_t baud, Parity parity) {
+    [[nodiscard]] auto configure(std::uint32_t baud, Parity parity) -> bool {
         std::lock_guard lock{m_};                         // CTAD: <std::mutex> ergibt sich
         if (baud == 0) return false;
         baud_ = baud;
@@ -33,7 +33,7 @@ public:
         }
         return true;
     }
-    std::pair<std::uint32_t, int> settings() const {
+    auto settings() const -> std::pair<std::uint32_t, int> {
         std::lock_guard lock{m_};
         return {baud_, frame_bits_};
     }
@@ -45,7 +45,7 @@ private:
 
 }  // namespace drv::uart
 
-int main() {
+auto main() -> int {
     drv::uart::Port port;
     // port.configure(0, drv::uart::Parity::none);        // Warnung: Rueckgabewert ignoriert
     if (!port.configure(0, drv::uart::Parity::none))

@@ -8,7 +8,7 @@
 constexpr std::int16_t dropout = -32768;   // Sensor hat keinen Wert geliefert
 constexpr std::int16_t saturated = 4095;   // ADC am Anschlag
 
-int main() {
+auto main() -> int {
     std::array<std::int16_t, 10> samples = {120, dropout, dropout, 340, 4095,
                                             200, dropout, 3900, 4095, 90};
 

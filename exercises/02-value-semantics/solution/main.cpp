@@ -7,7 +7,7 @@ struct Channel { int id; int gain; int offset; Range range; };
 
 // Dieselbe Formel wie vorher. Weil out lokal ist, kann es nicht mit in
 // zusammenfallen.
-Range scale_range(const Range& in, int factor) {
+auto scale_range(const Range& in, int factor) -> Range {
     Range out{};
     out.lo = in.lo * factor;
     out.hi = out.lo + (in.hi - in.lo) * factor;
@@ -16,22 +16,22 @@ Range scale_range(const Range& in, int factor) {
 
 // Jedes Feld wird hier belegt. Fehlt eines, warnt GCC mit -Wextra
 // (-Wmissing-field-initializers).
-Channel make_channel(int id, int gain) {
+auto make_channel(int id, int gain) -> Channel {
     return Channel{id, gain, gain != 1 ? 100 / gain : 0, Range{-1000, 1000}};
 }
 
 // Nimmt den Kanal als Wert, aendert die Kopie und gibt sie zurueck.
-Channel with_scaled_range(Channel c) {
+auto with_scaled_range(Channel c) -> Channel {
     c.range = scale_range(c.range, c.gain);
     return c;
 }
 
-void print(const Channel& c) {
+auto print(const Channel& c) -> void {
     std::printf("Kanal %d: gain=%d offset=%d bereich=[%d, %d]\n",
                 c.id, c.gain, c.offset, c.range.lo, c.range.hi);
 }
 
-int main() {
+auto main() -> int {
     const Channel c1 = with_scaled_range(make_channel(1, 4));
     print(c1);
 

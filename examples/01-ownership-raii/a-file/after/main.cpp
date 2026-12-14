@@ -5,21 +5,21 @@
 #include <string>
 
 static int g_open = 0;  // Zaehler offener Handles, wie in before
-static void tracked_fclose(FILE* f) { std::fclose(f); --g_open; }
+static auto tracked_fclose(FILE* f) -> void { std::fclose(f); --g_open; }
 
 struct FileCloser {
-    void operator()(FILE* f) const { tracked_fclose(f); }
+    auto operator()(FILE* f) const -> void { tracked_fclose(f); }
 };
 using FilePtr = std::unique_ptr<FILE, FileCloser>;
 
-static FilePtr tracked_fopen(const char* p, const char* m) {
+static auto tracked_fopen(const char* p, const char* m) -> FilePtr {
     FILE* f = std::fopen(p, m);
     if (f) ++g_open;
     return FilePtr{f};
 }
 
 // Liest die Kopfzeile. Rueckgabe: true = ok.
-bool read_header(const char* path, std::string& out) {
+auto read_header(const char* path, std::string& out) -> bool {
     FilePtr f = tracked_fopen(path, "r");
     if (!f) return false;
     char buf[64];
@@ -29,12 +29,12 @@ bool read_header(const char* path, std::string& out) {
     return true;
 }
 
-static void write_file(const char* path, const char* text) {
+static auto write_file(const char* path, const char* text) -> void {
     FilePtr f = tracked_fopen(path, "w");
     if (f) std::fputs(text, f.get());
 }
 
-int main() {
+auto main() -> int {
     write_file("ok.txt", "SEMINAR 1\n");
     write_file("bad.txt", "irgendwas\n");
     write_file("empty.txt", "");

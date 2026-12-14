@@ -86,11 +86,11 @@ Ownership wandert aus dem Kommentar in den Typ. Fünf Signaturen, fünf
 verschiedene Aussagen — und jede davon prüft der Compiler:
 
 ```cpp
-void nutzt(const Widget&);                 // kein Eigentum, nur Zugriff
-void nutzt(Widget*);                       // kein Eigentum, optional
-void uebernimmt(std::unique_ptr<Widget>);  // nimmt das Eigentum
-std::unique_ptr<Widget> erzeugt();         // gibt Eigentum heraus
-std::shared_ptr<Widget> geteilt();         // Eigentum wird geteilt
+auto nutzt(const Widget&) -> void;                 // kein Eigentum, nur Zugriff
+auto nutzt(Widget*) -> void;                       // kein Eigentum, optional
+auto uebernimmt(std::unique_ptr<Widget>) -> void;  // nimmt das Eigentum
+auto erzeugt() -> std::unique_ptr<Widget>;         // gibt Eigentum heraus
+auto geteilt() -> std::shared_ptr<Widget>;         // Eigentum wird geteilt
 ```
 
 Wer ein `unique_ptr` zu kopieren versucht, bekommt einen Übersetzungsfehler
@@ -195,7 +195,7 @@ private:
     Mutex& m_;
 };
 
-void f(Mutex& m) {
+auto f(Mutex& m) -> void {
     Lock guard(m);
     if (nichts_zu_tun) return;   // entsperrt
     tue_etwas();                 // wirft womoeglich: entsperrt
@@ -316,7 +316,7 @@ kann Zustand mitführen.
 ```cpp
 struct Multiplier {
     int faktor;
-    int operator()(int x) const { return x * faktor; }
+    auto operator()(int x) const -> int { return x * faktor; }
 };
 
 Multiplier mal3{3};
@@ -380,8 +380,8 @@ siehe Abschnitt 4.
 bleiben, muss die Schnittstelle ein Template sein:
 
 ```cpp
-template <class Op> int anwenden(int x, Op op) { return op(x); }  // gut
-int anwenden(int x, std::function<int(int)> op) { return op(x); } // langsamer
+template <class Op> auto anwenden(int x, Op op) -> int { return op(x); }  // gut
+auto anwenden(int x, std::function<int(int)> op) -> int { return op(x); } // langsamer
 ```
 
 **`operator()` nicht `const`.** Wird der Funktor kopiert oder als `const`
@@ -446,7 +446,7 @@ denselben Code wie ein korrekt geschriebenes `new`/`delete`-Paar.
 
 ```cpp
 struct FileCloser {
-    void operator()(FILE* f) const { std::fclose(f); }
+    auto operator()(FILE* f) const -> void { std::fclose(f); }
 };
 using FilePtr = std::unique_ptr<FILE, FileCloser>;
 ```
@@ -530,10 +530,10 @@ als den Smart Pointer.
 passiert:
 
 ```cpp
-void nutzt(const Widget& w);             // schaut nur hinein
-void nutzt(Widget* w);                   // optional, schaut nur hinein
-void uebernimmt(std::unique_ptr<Widget>);// nimmt das Eigentum
-std::unique_ptr<Widget> erzeugt();       // gibt Eigentum heraus
+auto nutzt(const Widget& w) -> void;               // schaut nur hinein
+auto nutzt(Widget* w) -> void;                     // optional, schaut nur hinein
+auto uebernimmt(std::unique_ptr<Widget>) -> void;  // nimmt das Eigentum
+auto erzeugt() -> std::unique_ptr<Widget>;         // gibt Eigentum heraus
 ```
 
 Diese vier Zeilen sind in der Praxis der größte Gewinn des ganzen Themas:
@@ -596,7 +596,7 @@ Beispiele in diesem Abschnitt verwenden einen Deleter mit Zustand:
 ```cpp
 struct PoolDeleter {
     BufferPool* pool;                        // wohin der Puffer zurueckgeht
-    void operator()(Buffer* b) const { pool->give_back(b); }
+    auto operator()(Buffer* b) const -> void { pool->give_back(b); }
 };
 using PoolBuffer = std::unique_ptr<Buffer, PoolDeleter>;
 ```
@@ -905,7 +905,7 @@ und wie lange leben sie?
 zurück:
 
 ```cpp
-Stats compute_stats(const std::int16_t* samples, int n) {
+auto compute_stats(const std::int16_t* samples, int n) -> Stats {
     Stats s{32767, -32768, 0, 0};
     // ...
     return s;
@@ -1049,7 +1049,7 @@ gewählt, sonst der Kopierkonstruktor.
 DeviceHandle(DeviceHandle&& o) noexcept
     : fd_(std::exchange(o.fd_, -1)) {}             // std::exchange: C++14
 
-DeviceHandle& operator=(DeviceHandle&& o) noexcept {
+auto operator=(DeviceHandle&& o) noexcept -> DeviceHandle& {
     if (this != &o) {
         reset();                                   // eigenen Besitz freigeben
         fd_ = std::exchange(o.fd_, -1);
@@ -1080,7 +1080,7 @@ die Moves.
 Move ab:
 
 ```cpp
-SampleBuffer& operator=(SampleBuffer o) noexcept { swap(o); return *this; }
+auto operator=(SampleBuffer o) noexcept -> SampleBuffer& { swap(o); return *this; }
 ```
 
 Bei `b = a` wird der Parameter kopiert, bei `b = std::move(a)` verschoben.
@@ -1215,7 +1215,7 @@ enum class DataBits { seven, eight };
 class Uart {
 public:
     Uart(Baud baud, DataBits bits);      // jeder Wert gültig: kann nicht scheitern
-    void send(const char* msg) const;
+    auto send(const char* msg) const -> void;
 };
 ```
 
@@ -1237,7 +1237,7 @@ ein `int` sagt nichts über seine Einheit. Abhilfe:
 ```cpp
 struct Channel { explicit Channel(int v) : value(v) {} int value; };
 struct Gain    { explicit Gain(int v) : value(v) {} int value; };
-void configure(Channel c, Gain g);
+auto configure(Channel c, Gain g) -> void;
 configure(Channel{1}, Gain{8});     // vertauscht: Compilefehler
 ```
 
@@ -1345,7 +1345,7 @@ des Anlegens, auf jedem Weg aus dem Gültigkeitsbereich. Jeder Fehlerpfad
 ist dann ein schlichtes `return`:
 
 ```cpp
-ReadResult read_block(int addr) {
+auto read_block(int addr) -> ReadResult {
     BusLock lock;
     Device dev(addr);
     if (!dev.valid()) return {ReadError::no_device, 0};
@@ -1678,7 +1678,7 @@ Kurs `span.hpp`, rund 30 Zeilen) oder nimmt `gsl::span` aus der Guidelines
 Support Library.
 
 ```cpp
-bool checksum_ok(Span<const std::uint8_t> frame) {
+auto checksum_ok(Span<const std::uint8_t> frame) -> bool {
     const auto body = frame.subspan(header);          // Zeiger und Länge
     const auto payload = body.first(body.size() - 1); // gemeinsam angepasst
     // ...
@@ -1959,7 +1959,7 @@ Destruktor frei. Das ist RAII, genau wie bei `unique_ptr` und Dateihandles:
 ```cpp
 class EventLog {
 public:
-    bool add(int value) {
+    auto add(int value) -> bool {
         std::lock_guard<std::mutex> lock{m_};
         if (value < 0) return false;    // Sperre wird trotzdem freigegeben
         entries_[count_ % entries_.size()] = value;
@@ -2105,7 +2105,7 @@ nichts. Der Wert liegt im `optional` selbst, nicht auf dem Heap: Ein
 Ausrichtung.
 
 ```cpp
-std::optional<Calibration> read_calibration(int channel) {
+auto read_calibration(int channel) -> std::optional<Calibration> {
     if (!eeprom_valid(channel)) return std::nullopt;
     return Calibration{10 * channel, 100 + channel};
 }
@@ -2143,7 +2143,7 @@ nicht instanziiert. Damit wird aus mehreren Überladungen mit Tag-Argumenten
 
 ```cpp
 template <typename T>
-std::size_t put_be(std::uint8_t* out, T value) {
+auto put_be(std::uint8_t* out, T value) -> std::size_t {
     if constexpr (std::is_enum_v<T>) {
         using U = std::make_unsigned_t<std::underlying_type_t<T>>;
         return put_unsigned(out, static_cast<U>(value));
@@ -2357,7 +2357,7 @@ Gültigkeitsbereichs — auch bei `return -1`. Ohne Exceptions sieht die
 Funktion so aus:
 
 ```cpp
-int process(const char* path) {
+auto process(const char* path) -> int {
     auto f = FilePtr{fopen(path, "rb")};
     if (!f) return -1;            // aufgeraeumt
     std::vector<char> buf(BUFSZ);

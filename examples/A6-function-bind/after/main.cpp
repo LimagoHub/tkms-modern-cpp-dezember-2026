@@ -7,11 +7,11 @@
 
 // Template-Parameter: kein Typ-Erasure, kann inline werden, alloziert nie.
 template <typename Pred>
-void drop_if(std::vector<int>& v, Pred pred) {
+auto drop_if(std::vector<int>& v, Pred pred) -> void {
     v.erase(std::remove_if(v.begin(), v.end(), pred), v.end());   // C++20: std::erase_if
 }
 
-int main() {
+auto main() -> int {
     const double factor = 0.805664;
     const double offset = -12.5;
     auto to_millivolt = [factor, offset](double counts) { return counts * factor + offset; };

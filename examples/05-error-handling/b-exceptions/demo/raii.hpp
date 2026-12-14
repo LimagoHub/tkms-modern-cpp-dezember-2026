@@ -12,7 +12,7 @@ public:
     BusLock() { hw::bus_lock(); }
     ~BusLock() { hw::bus_unlock(); }
     BusLock(const BusLock&) = delete;
-    BusLock& operator=(const BusLock&) = delete;
+    auto operator=(const BusLock&) -> BusLock& = delete;
 };
 
 class Device {
@@ -22,9 +22,9 @@ public:
     }
     ~Device() { hw::dev_close(fd_); }       // fd_ ist immer gueltig
     Device(const Device&) = delete;
-    Device& operator=(const Device&) = delete;
+    auto operator=(const Device&) -> Device& = delete;
 
-    void read(hw::Buffer& b) const {
+    auto read(hw::Buffer& b) const -> void {
         if (hw::dev_read(fd_, &b) < 0) throw std::runtime_error("Lesefehler");
     }
 
@@ -32,10 +32,10 @@ private:
     int fd_;
 };
 
-struct BufGive { void operator()(hw::Buffer* b) const { hw::buf_give(b); } };
+struct BufGive { auto operator()(hw::Buffer* b) const -> void { hw::buf_give(b); } };
 using PoolBuffer = std::unique_ptr<hw::Buffer, BufGive>;
 
-inline PoolBuffer take_buffer() {
+inline auto take_buffer() -> PoolBuffer {
     PoolBuffer b{hw::buf_take()};
     if (!b) throw std::runtime_error("kein Puffer frei");
     return b;

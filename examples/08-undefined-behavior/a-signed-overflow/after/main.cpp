@@ -11,18 +11,18 @@ public:
     explicit ByteCounter(int start) : total_{start} {}
 
     // Liefert false, wenn der Zaehler ueberlaufen wuerde. Vorbedingung: len >= 0.
-    bool add(int len) {
+    auto add(int len) -> bool {
         if (len < 0 || len > std::numeric_limits<int>::max() - total_) return false;
         total_ += len;
         return true;
     }
-    int total() const { return total_; }
+    auto total() const -> int { return total_; }
 
 private:
     int total_;
 };
 
-int main() {
+auto main() -> int {
     ByteCounter c{std::numeric_limits<int>::max() - 5};
     const bool ok = c.add(10);
     std::printf("add(10) bei INT_MAX-5: %s, Zaehler %d\n", ok ? "angenommen" : "abgelehnt", c.total());

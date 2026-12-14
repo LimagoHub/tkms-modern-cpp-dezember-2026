@@ -9,38 +9,38 @@ struct Device { int fail_at; int reads; };
 static int g_open_devices = 0;
 static int g_open_files = 0;
 
-Device* dev_open(const char* /*port*/, int fail_at) {
+auto dev_open(const char* /*port*/, int fail_at) -> Device* {
     if (fail_at == 0) return nullptr;
     ++g_open_devices;
     return new Device{fail_at, 0};
 }
-void dev_close(Device* d) { --g_open_devices; delete d; }
-int dev_read(Device* d, std::uint8_t* out, std::size_t n) {
+auto dev_close(Device* d) -> void { --g_open_devices; delete d; }
+auto dev_read(Device* d, std::uint8_t* out, std::size_t n) -> int {
     if (++d->reads == d->fail_at) return -1;
     for (std::size_t i = 0; i < n; ++i) out[i] = static_cast<std::uint8_t>(i);
     return static_cast<int>(n);
 }
-FILE* tracked_fopen(const char* p, const char* m) {
+auto tracked_fopen(const char* p, const char* m) -> FILE* {
     FILE* f = std::fopen(p, m);
     if (f) ++g_open_files;
     return f;
 }
-void tracked_fclose(FILE* f) { --g_open_files; std::fclose(f); }
+auto tracked_fclose(FILE* f) -> void { --g_open_files; std::fclose(f); }
 // ---------------------------------------------------------------------------
 
 struct DeviceCloser {
-    void operator()(Device* d) const { dev_close(d); }
+    auto operator()(Device* d) const -> void { dev_close(d); }
 };
 using DevicePtr = std::unique_ptr<Device, DeviceCloser>;
 
 struct FileCloser {
-    void operator()(FILE* f) const { tracked_fclose(f); }
+    auto operator()(FILE* f) const -> void { tracked_fclose(f); }
 };
 using FilePtr = std::unique_ptr<FILE, FileCloser>;
 
 static_assert(sizeof(DevicePtr) == sizeof(Device*), "Deleter kostet nichts");
 
-int capture(const char* port, const char* file, int fail_at) {
+auto capture(const char* port, const char* file, int fail_at) -> int {
     DevicePtr dev{dev_open(port, fail_at)};
     if (!dev) return -1;
     FilePtr out{tracked_fopen(file, "wb")};   // nach dev: wird zuerst geschlossen
@@ -54,7 +54,7 @@ int capture(const char* port, const char* file, int fail_at) {
     return 0;
 }
 
-int main() {
+auto main() -> int {
     std::printf("ok:          %d\n", capture("COM3", "capture.bin", 99));
     std::printf("kein Geraet: %d\n", capture("COM3", "capture.bin", 0));
     std::printf("Datei:       %d\n", capture("COM3", "gibt/es/nicht/x.bin", 99));

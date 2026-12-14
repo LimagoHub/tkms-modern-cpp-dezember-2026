@@ -10,20 +10,20 @@ template <typename T, std::size_t N>
 class RingBuffer {
     static_assert(N > 0, "Kapazitaet muss groesser 0 sein");   // C++11
 public:
-    bool push(const T& v) {
+    auto push(const T& v) -> bool {
         if (count_ == N) return false;
         data_[(head_ + count_) % N] = v;
         ++count_;
         return true;
     }
-    std::optional<T> pop() {                                  // C++17
+    auto pop() -> std::optional<T> {                                  // C++17
         if (count_ == 0) return std::nullopt;
         T v = data_[head_];
         head_ = (head_ + 1) % N;
         --count_;
         return v;
     }
-    std::size_t size() const { return count_; }
+    auto size() const -> std::size_t { return count_; }
 
 private:
     std::array<T, N> data_{};
@@ -33,7 +33,7 @@ private:
 
 struct Sample { std::int32_t timestamp; std::int16_t value; };
 
-int main() {
+auto main() -> int {
     RingBuffer<std::int16_t, 8> raw;
     RingBuffer<Sample, 8> samples;
 

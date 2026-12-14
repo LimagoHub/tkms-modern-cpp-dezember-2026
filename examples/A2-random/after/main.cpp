@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <random>
 
-int main() {
+auto main() -> int {
     std::random_device rd;   // Quelle fuer den Seed, nicht fuer die Werte
     std::mt19937 engine{rd()};
     std::uniform_int_distribution<int> jitter_us{0, 19999};   // geschlossenes Intervall

@@ -11,7 +11,7 @@
 
 static_assert(sizeof(float) == sizeof(std::uint32_t), "float muss 32 Bit haben");
 
-std::uint32_t float_bits(float v) {
+auto float_bits(float v) -> std::uint32_t {
     std::uint32_t w;
     std::memcpy(&w, &v, sizeof w);
     return w;
@@ -19,13 +19,13 @@ std::uint32_t float_bits(float v) {
 
 // Schreibt die Kennung, ueberschreibt sie mit dem Messwert und liefert das
 // Wort, das gesendet wird. Es gibt nur noch einen Typ fuer den Slot.
-std::uint32_t stamp(std::uint32_t& word, float v) {
+auto stamp(std::uint32_t& word, float v) -> std::uint32_t {
     word = 0xA5A5A5A5u;
     word = float_bits(v);
     return word;
 }
 
-int main() {
+auto main() -> int {
     std::uint32_t slot = 0;
     const std::uint32_t sent = stamp(slot, 1.0f);
     std::printf("gesendet: 0x%08X (erwartet 0x3F800000, die Bits von 1.0f)\n",

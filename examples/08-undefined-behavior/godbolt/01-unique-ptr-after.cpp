@@ -4,11 +4,11 @@
 #include <memory>
 
 struct FileCloser {
-    void operator()(std::FILE* f) const { std::fclose(f); }
+    auto operator()(std::FILE* f) const -> void { std::fclose(f); }
 };
 using FilePtr = std::unique_ptr<std::FILE, FileCloser>;
 
-int first_char(const char* path) {
+auto first_char(const char* path) -> int {
     FilePtr f{std::fopen(path, "r")};
     if (!f) return -1;
     return std::fgetc(f.get());

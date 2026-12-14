@@ -6,14 +6,14 @@
 #include <system_error>
 
 // Liefert das naechste Wort und kuerzt rest dahinter. Aendert nichts im Puffer.
-std::string_view next_token(std::string_view& rest) {
+auto next_token(std::string_view& rest) -> std::string_view {
     const auto pos = rest.find(' ');
     const auto token = rest.substr(0, pos);
     rest = (pos == std::string_view::npos) ? std::string_view{} : rest.substr(pos + 1);
     return token;
 }
 
-void handle(std::string_view line) {
+auto handle(std::string_view line) -> void {
     auto rest = line;
     const auto verb = next_token(rest);
     const auto name = next_token(rest);
@@ -33,7 +33,7 @@ void handle(std::string_view line) {
     std::printf("Protokoll: '%.*s'\n", static_cast<int>(line.size()), line.data());
 }
 
-int main() {
+auto main() -> int {
     // Der Empfangspuffer enthaelt 16 gueltige Zeichen, dahinter Reste.
     const char rx[] = "SET CALIBRATE 12#3a#";
     handle(std::string_view{rx, 16});

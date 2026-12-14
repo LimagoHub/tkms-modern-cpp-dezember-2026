@@ -155,10 +155,10 @@ ohne Kopie. Spürbar wird es, sobald der Typ Ressourcen hält und das
 Ergebnis einer vorhandenen Variablen zugewiesen wird:
 
 ```cpp
-const std::vector<int> read_block();
+auto read_block() -> const std::vector<int>;
 v = read_block();          // Kopie aller Elemente statt Move
 
-const std::unique_ptr<Buffer> acquire();
+auto acquire() -> const std::unique_ptr<Buffer>;
 p = acquire();             // Compilefehler: unique_ptr ist nicht kopierbar
 ```
 

@@ -15,20 +15,20 @@ struct SampleSum {
     std::int32_t sum = 0;   // Akkumulator breiter als die Messwerte
     unsigned count = 0;
 
-    void operator()(std::int16_t sample) {
+    auto operator()(std::int16_t sample) -> void {
         sum += sample;
         ++count;
     }
 
-    std::int32_t mean() const { return count == 0 ? 0 : sum / static_cast<std::int32_t>(count); }
+    auto mean() const -> std::int32_t { return count == 0 ? 0 : sum / static_cast<std::int32_t>(count); }
 };
 
-static void print(const char* how, const SampleSum& s) {
+static auto print(const char* how, const SampleSum& s) -> void {
     std::printf("%-12s Summe: %ld, Anzahl: %u, Mittel: %ld\n",
                 how, static_cast<long>(s.sum), s.count, static_cast<long>(s.mean()));
 }
 
-int main() {
+auto main() -> int {
     const std::vector<std::int16_t> block{812, 815, 809, 30000, 811, 30000};
 
     // 1. Der Rueckgabewert ist das Objekt, das gezaehlt hat.

@@ -65,6 +65,8 @@ Der `before/`-Code ist so geschrieben, wie ein sorgfältiger Entwickler es in C+
 
 Im `after/`- und `solution/`-Code wird mit `{}` initialisiert, auch in Konstruktor-Initialisierungslisten. Runde Klammern stehen nur bei Containern, weil `std::vector<int> v{3}` etwas anderes ist als `v(3)`. Begründung und Ausnahmen: [`examples/06-compile-time/README.md`](examples/06-compile-time/README.md#stolpersteine).
 
+Im `after/`-, `demo/`- und `solution/`-Code stehen Funktionen mit nachgestelltem Rückgabetyp (trailing return type, C++11): `auto main() -> int`, `auto read_block(int addr) -> ReadResult`, `auto operator=(const Device&) -> Device& = delete;`. Das gilt für freie Funktionen, Memberfunktionen und Operatoren, auch in den Codeblöcken der Dokumentation. Ausgenommen sind Konstruktoren, Destruktoren und Konvertierungsoperatoren, die keinen Rückgabetyp haben, und Funktionen mit abgeleitetem Rückgabetyp (`auto` ohne `->`, C++14). `before/` und `start/` bleiben im klassischen Stil, ebenso Doku-Ausschnitte, die diesen Code zitieren.
+
 ### Skripte
 
 Beide liegen unter `templates/`:
@@ -97,7 +99,7 @@ Dieser Abschnitt erklärt die Bausteine, die in den Beispielen vorkommen. Wenn d
 Ein lokales Objekt wird am Ende seines Blocks zerstört, und zwar auf **jedem** Weg hinaus: normales Blockende, `return`, `break`, Exception. Dabei wird sein Destruktor aufgerufen. Das ist keine neue Sprachfunktion, das gab es schon in C++98. Neu ist nur, dass wir es konsequent als Werkzeug einsetzen.
 
 ```cpp
-void f() {
+auto f() -> void {
     Logger log;        // Konstruktor
     if (fehler) return; // Destruktor von log läuft hier
     arbeite();          // kann werfen: Destruktor läuft trotzdem
@@ -149,7 +151,7 @@ Ein Funktionsobjekt ist ein Objekt einer Klasse, die `operator()` definiert. Man
 
 ```cpp
 struct FileCloser {
-    void operator()(FILE* f) const { std::fclose(f); }
+    auto operator()(FILE* f) const -> void { std::fclose(f); }
 };
 
 FileCloser close;
@@ -294,7 +296,7 @@ In einem Template ist `T&&` mit abgeleitetem `T` keine rvalue-Referenz, sondern 
 
 ```cpp
 template <typename T>
-void put(T&& arg);
+auto put(T&& arg) -> void;
 
 Frame f;
 put(f);             // lvalue: T = Frame&, Parameter Frame& && -> Frame&
@@ -324,7 +326,7 @@ Im Rumpf hat der Parameter einen Namen, und alles mit Namen ist ein lvalue, auch
 
 ```cpp
 template <typename T>
-void put(T&& arg) {
+auto put(T&& arg) -> void {
     queue_.push_back(arg);             // immer Kopie
     queue_.push_back(std::move(arg));  // immer Move, auch aus dem f des Aufrufers
 }
@@ -338,7 +340,7 @@ Die erste Zeile verschenkt den Move. Die zweite verschiebt aus einem Objekt, das
 
 ```cpp
 template <typename T>
-void put(T&& arg) {
+auto put(T&& arg) -> void {
     queue_.push_back(std::forward<T>(arg)); // Kopie bei lvalue, Move bei rvalue
 }
 ```
@@ -349,7 +351,7 @@ Mit variadischen Templates (C++11) geht das für beliebig viele Argumente. So si
 
 ```cpp
 template <typename... Args>
-T& emplace(Args&&... args) {
+auto emplace(Args&&... args) -> T& {
     void* slot = next_free_slot();                       // fester Speicher
     return *::new (slot) T(std::forward<Args>(args)...); // placement new, <new>
 }
@@ -361,7 +363,7 @@ devices.emplace(bus, 0x40);   // konstruiert direkt im Slot, kein temporäres Ob
 
 ```cpp
 template <typename T, typename... Args>
-std::unique_ptr<T> make_unique(Args&&... args) {
+auto make_unique(Args&&... args) -> std::unique_ptr<T> {
     return std::unique_ptr<T>(new T(std::forward<Args>(args)...));
 }
 ```
@@ -390,7 +392,7 @@ In C++11 braucht das einen nachgestellten Rückgabetyp mit `decltype(...)`. Ab C
 
 ```cpp
 template <typename T>
-void store(T&& frame) {
+auto store(T&& frame) -> void {
     log_.push_back(std::forward<T>(frame));    // bei rvalue: Move
     queue_.push_back(std::forward<T>(frame));  // bekommt einen leeren Frame
 }

@@ -12,11 +12,11 @@ struct Limits {
     int hi;
 };
 
-Limits read_limits() { return Limits{10, 20}; }   // z. B. aus dem EEPROM
+auto read_limits() -> Limits { return Limits{10, 20}; }   // z. B. aus dem EEPROM
 
-int upper(const Limits& l) { return l.hi; }       // ein int kostet nichts
+auto upper(const Limits& l) -> int { return l.hi; }       // ein int kostet nichts
 
-int main() {
+auto main() -> int {
     // Variante 1: upper gibt den Wert zurueck, nicht eine Referenz.
     const int hi = upper(read_limits());
 

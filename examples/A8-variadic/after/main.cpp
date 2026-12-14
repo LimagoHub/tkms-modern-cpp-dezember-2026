@@ -6,7 +6,7 @@
 #include <type_traits>
 
 template <typename... Ts>
-void log_fields(const Ts&... fields) {
+auto log_fields(const Ts&... fields) -> void {
     const char* sep = "";
     ((std::cout << sep << fields, sep = ";"), ...);   // Komma-Fold: der Reihe nach
     std::cout << '\n';
@@ -18,7 +18,7 @@ auto sum(Ts... values) {
     return (values + ...);   // leeres Paket baut nicht; (0 + ... + values) wenn gewollt
 }
 
-int main() {
+auto main() -> int {
     log_fields("COM3", 115200, 'N', 8, 1.5);
     const std::uint64_t ticks = (std::uint64_t{1} << 53) + 1;
     const auto total = sum(ticks, std::uint64_t{0});   // std::uint64_t, exakt

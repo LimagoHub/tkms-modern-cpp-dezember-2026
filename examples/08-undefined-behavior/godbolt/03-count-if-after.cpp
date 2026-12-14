@@ -2,6 +2,6 @@
 #include <algorithm>
 #include <cstdint>
 
-long count_above(const std::int16_t* s, int n, std::int16_t limit) {
+auto count_above(const std::int16_t* s, int n, std::int16_t limit) -> long {
     return std::count_if(s, s + n, [limit](std::int16_t v) { return v > limit; });
 }

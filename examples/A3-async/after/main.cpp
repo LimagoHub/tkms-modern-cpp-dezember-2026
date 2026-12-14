@@ -10,12 +10,12 @@
 
 using namespace std::chrono_literals;
 
-unsigned checksum(const std::vector<unsigned char>& block) {
+auto checksum(const std::vector<unsigned char>& block) -> unsigned {
     if (block.empty()) throw std::invalid_argument("leerer Block");
     return std::accumulate(block.begin(), block.end(), 0u);
 }
 
-int main() {
+auto main() -> int {
     const std::vector<unsigned char> block(4096, 0x5A);
     const std::vector<unsigned char> empty;
 

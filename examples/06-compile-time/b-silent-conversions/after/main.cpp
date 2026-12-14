@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <cstdio>
 
-int main() {
+auto main() -> int {
     // 1. auto nimmt den Typ der Summe (int), nichts wird abgeschnitten.
     const std::uint8_t header_len = 8;
     const std::uint16_t payload_len = 65530;

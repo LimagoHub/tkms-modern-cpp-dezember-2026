@@ -10,7 +10,7 @@ struct ReadResult {
     int sum;
 };
 
-ReadResult read_block(int addr) {
+auto read_block(int addr) -> ReadResult {
     BusLock lock;
     Device dev{addr};
     if (!dev.valid()) return {ReadError::no_device, 0};
@@ -27,7 +27,7 @@ ReadResult read_block(int addr) {
     return {ReadError::none, sum};
 }
 
-int main() {
+auto main() -> int {
     const int addrs[] = {1, 3, 5, 7};
     for (int addr : addrs) {
         const ReadResult r = read_block(addr);

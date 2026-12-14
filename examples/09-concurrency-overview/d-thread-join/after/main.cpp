@@ -11,7 +11,7 @@
 class Animal {
 public:
     explicit Animal(std::string sound) : sound_{std::move(sound)} {}
-    void operator()() const {
+    auto operator()() const -> void {
         std::mt19937 rng{std::random_device{}()};
         std::uniform_int_distribution<int> pause_ms{0, 1000};
         for (int i = 0; i < 10; ++i) {
@@ -23,7 +23,7 @@ private:
     std::string sound_;
 };
 
-int main() {
+auto main() -> int {
     std::thread hund{Animal{"wau"}};
     std::thread katze{Animal{"miau"}};
     katze.join();

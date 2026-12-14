@@ -10,12 +10,12 @@ constexpr std::size_t frame_size = header_size + payload_size;
 
 static_assert(frame_size == 64, "ein Frame muss in einen DMA-Block passen");
 
-constexpr int square(int x) { return x * x; }
+constexpr auto square(int x) -> int { return x * x; }
 
 static int reads = 0;
-int read_sensor() { return 20 + ++reads; }
+auto read_sensor() -> int { return 20 + ++reads; }
 
-int main() {
+auto main() -> int {
     unsigned char ring[2 * frame_size];
     std::printf("Ringpuffer fuer 2 Frames: %zu Bytes (erwartet 128)\n", sizeof ring);
 

@@ -17,16 +17,16 @@ public:
     template <typename U>                       // Span<T> -> Span<const T>
     constexpr Span(Span<U> s) : p_{s.data()}, n_{s.size()} {}
 
-    constexpr T* data() const { return p_; }
-    constexpr std::size_t size() const { return n_; }
-    constexpr bool empty() const { return n_ == 0; }
-    constexpr T* begin() const { return p_; }
-    constexpr T* end() const { return p_ + n_; }
+    constexpr auto data() const -> T* { return p_; }
+    constexpr auto size() const -> std::size_t { return n_; }
+    constexpr auto empty() const -> bool { return n_ == 0; }
+    constexpr auto begin() const -> T* { return p_; }
+    constexpr auto end() const -> T* { return p_ + n_; }
 
-    T& operator[](std::size_t i) const { assert(i < n_); return p_[i]; }
-    Span first(std::size_t n) const { assert(n <= n_); return Span{p_, n}; }
-    Span last(std::size_t n) const { assert(n <= n_); return Span{p_ + (n_ - n), n}; }
-    Span subspan(std::size_t off) const { assert(off <= n_); return Span{p_ + off, n_ - off}; }
+    auto operator[](std::size_t i) const -> T& { assert(i < n_); return p_[i]; }
+    auto first(std::size_t n) const -> Span { assert(n <= n_); return Span{p_, n}; }
+    auto last(std::size_t n) const -> Span { assert(n <= n_); return Span{p_ + (n_ - n), n}; }
+    auto subspan(std::size_t off) const -> Span { assert(off <= n_); return Span{p_ + off, n_ - off}; }
 
 private:
     T* p_;

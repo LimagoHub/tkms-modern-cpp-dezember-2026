@@ -25,14 +25,14 @@ public:
 
     // Eine Zuweisung fuer beide Faelle: Der Parameter wird kopiert oder
     // verschoben, dann getauscht. Der alte Inhalt stirbt mit dem Parameter.
-    SampleBuffer& operator=(SampleBuffer o) noexcept { swap(o); return *this; }
+    auto operator=(SampleBuffer o) noexcept -> SampleBuffer& { swap(o); return *this; }
 
-    void swap(SampleBuffer& o) noexcept {
+    auto swap(SampleBuffer& o) noexcept -> void {
         std::swap(data_, o.data_);
         std::swap(cap_, o.cap_);
         std::swap(size_, o.size_);
     }
-    void push(int v) { if (size_ < cap_) data_[size_++] = v; }
+    auto push(int v) -> void { if (size_ < cap_) data_[size_++] = v; }
 
 private:
     int* data_;
@@ -43,7 +43,7 @@ private:
 static_assert(std::is_nothrow_move_constructible<SampleBuffer>::value,
               "vector verschiebt nur, wenn Move noexcept ist");
 
-int main() {
+auto main() -> int {
     {
         SampleBuffer a, b;
         a.push(1);

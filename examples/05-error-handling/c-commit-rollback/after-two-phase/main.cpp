@@ -13,11 +13,11 @@ struct GainTable {
     std::array<int, 4> gain;   // C++11
 };
 
-bool valid(const Update& u) {
+auto valid(const Update& u) -> bool {
     return u.channel >= 0 && u.channel <= 3 && u.gain >= 1 && u.gain <= 16;
 }
 
-bool apply(GainTable& t, const Update* u, int n) {
+auto apply(GainTable& t, const Update* u, int n) -> bool {
     for (int i = 0; i < n; ++i)                      // Phase 1: kann scheitern, aendert nichts
         if (!valid(u[i])) return false;
     for (int i = 0; i < n; ++i)                      // Phase 2: aendert, kann nicht scheitern
@@ -25,11 +25,11 @@ bool apply(GainTable& t, const Update* u, int n) {
     return true;
 }
 
-void print(const GainTable& t) {
+auto print(const GainTable& t) -> void {
     std::printf("  Verstaerkungen: %d %d %d %d\n", t.gain[0], t.gain[1], t.gain[2], t.gain[3]);
 }
 
-int main() {
+auto main() -> int {
     GainTable table = {{1, 1, 1, 1}};
     const Update batch[] = {{0, 4}, {1, 8}, {2, 32}, {3, 2}};
     const bool ok = apply(table, batch, 4);

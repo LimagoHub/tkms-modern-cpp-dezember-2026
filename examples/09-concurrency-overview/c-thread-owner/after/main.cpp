@@ -27,7 +27,7 @@ struct Capture {
 
 enum class CaptureResult { ok, sensor_not_ready };
 
-CaptureResult run_capture(Capture& c, bool sensor_ok) {
+auto run_capture(Capture& c, bool sensor_ok) -> CaptureResult {
     JoiningThread worker{[&c] {
         for (int i = 0; i < samples_per_run; ++i) ++c.samples;
     }};
@@ -36,7 +36,7 @@ CaptureResult run_capture(Capture& c, bool sensor_ok) {
     return CaptureResult::ok;                     // hier auch
 }
 
-int main() {
+auto main() -> int {
     Capture run1;
     const auto rc1 = run_capture(run1, true);
     std::printf("Lauf 1: %s, %d Messwerte\n",

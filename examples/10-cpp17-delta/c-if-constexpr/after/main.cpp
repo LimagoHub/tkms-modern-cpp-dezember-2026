@@ -9,14 +9,14 @@
 #include <type_traits>
 
 template <typename U>
-std::size_t put_unsigned(std::uint8_t* out, U value) {
+auto put_unsigned(std::uint8_t* out, U value) -> std::size_t {
     for (std::size_t i = 0; i < sizeof(U); ++i)
         out[i] = static_cast<std::uint8_t>(value >> (8 * (sizeof(U) - 1 - i)));
     return sizeof(U);
 }
 
 template <typename T>
-std::size_t put_be(std::uint8_t* out, T value) {
+auto put_be(std::uint8_t* out, T value) -> std::size_t {
     if constexpr (std::is_enum_v<T>) {
         using U = std::make_unsigned_t<std::underlying_type_t<T>>;
         return put_unsigned(out, static_cast<U>(value));
@@ -33,7 +33,7 @@ std::size_t put_be(std::uint8_t* out, T value) {
 
 enum class Command : std::uint8_t { read = 0x52, write = 0x57 };
 
-int main() {
+auto main() -> int {
     std::array<std::uint8_t, 16> frame{};
     std::size_t n{0};
     n += put_be(frame.data() + n, Command::write);

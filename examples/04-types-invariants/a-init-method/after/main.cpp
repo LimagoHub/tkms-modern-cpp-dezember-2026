@@ -9,7 +9,7 @@ class Uart {
 public:
     Uart(Baud baud, DataBits bits) : baud_{baud}, bits_{bits} {}
 
-    void send(const char* msg) const {
+    auto send(const char* msg) const -> void {
         std::printf("  [%s] gesendet mit %d Baud, %d Datenbits\n", msg,
                     baud_ == Baud::b9600 ? 9600 : 115200,
                     bits_ == DataBits::seven ? 7 : 8);
@@ -20,7 +20,7 @@ private:
     DataBits bits_;
 };
 
-int main() {
+auto main() -> int {
     const Uart debug{Baud::b115200, DataBits::eight};
     debug.send("start");
 

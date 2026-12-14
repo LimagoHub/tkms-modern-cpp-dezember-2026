@@ -6,11 +6,11 @@ class Calibration {
 public:
     Calibration() : raw_{100, 200, 300, 400}, n_{4} {}
 
-    const int* points() const { return raw_; }
-    int size() const { return n_; }
+    auto points() const -> const int* { return raw_; }
+    auto size() const -> int { return n_; }
 
     // Aendert eine Stuetzstelle nur, wenn die Reihenfolge erhalten bleibt.
-    bool adjust(int i, int value) {
+    auto adjust(int i, int value) -> bool {
         if (i < 0 || i >= n_) return false;
         if (i > 0 && value <= raw_[i - 1]) return false;
         if (i < n_ - 1 && value >= raw_[i + 1]) return false;
@@ -18,7 +18,7 @@ public:
         return true;
     }
 
-    int segment(int value) const {
+    auto segment(int value) const -> int {
         int lo = 0, hi = n_;
         while (lo < hi) {
             const int mid = (lo + hi) / 2;
@@ -32,12 +32,12 @@ private:
     int n_;
 };
 
-void print(const Calibration& c) {
+auto print(const Calibration& c) -> void {
     for (int i = 0; i < c.size(); ++i) std::printf(" %d", c.points()[i]);
     std::printf("\n");
 }
 
-int main() {
+auto main() -> int {
     Calibration cal;
     std::printf("  Segment fuer 250: %d\n", cal.segment(250));
 

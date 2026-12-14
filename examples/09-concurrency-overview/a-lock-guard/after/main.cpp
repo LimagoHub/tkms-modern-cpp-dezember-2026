@@ -9,14 +9,14 @@
 
 class EventLog {
 public:
-    bool add(int value) {
+    auto add(int value) -> bool {
         std::lock_guard<std::mutex> lock{m_};
         if (value < 0) return false;        // Sperre wird trotzdem freigegeben
         entries_[count_ % entries_.size()] = value;
         ++count_;
         return true;
     }
-    std::size_t size() const {
+    auto size() const -> std::size_t {
         std::lock_guard<std::mutex> lock{m_};
         return count_;
     }
@@ -26,11 +26,11 @@ private:
     std::size_t count_{0};
 };
 
-void report(const char* who, int value, bool ok) {
+auto report(const char* who, int value, bool ok) -> void {
     std::printf("%-7s Wert %d %s\n", who, value, ok ? "protokolliert" : "abgelehnt");
 }
 
-int main() {
+auto main() -> int {
     EventLog log;
     report("main:", 5, log.add(5));
     report("main:", -1, log.add(-1));

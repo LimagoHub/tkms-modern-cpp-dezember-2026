@@ -6,19 +6,19 @@ static int g_file = 0, g_buf = 0, g_conn = 0;  // offene Ressourcen, wie in befo
 
 // Attrappe einer Verbindung (C-API-Stil): kein Netzwerk, conn_send schreibt nichts.
 struct Connection { int id; };
-static Connection* conn_open() { ++g_conn; return new Connection{1}; }
-static void conn_close(Connection* c) { delete c; --g_conn; }
-static int conn_send(Connection*, const char*, std::size_t, bool fail) { return fail ? -1 : 0; }
+static auto conn_open() -> Connection* { ++g_conn; return new Connection{1}; }
+static auto conn_close(Connection* c) -> void { delete c; --g_conn; }
+static auto conn_send(Connection*, const char*, std::size_t, bool fail) -> int { return fail ? -1 : 0; }
 
-struct FileCloser { void operator()(FILE* f) const { std::fclose(f); --g_file; } };
-struct BufFree { void operator()(char* p) const { delete[] p; --g_buf; } };
-struct ConnCloser { void operator()(Connection* c) const { conn_close(c); } };
+struct FileCloser { auto operator()(FILE* f) const -> void { std::fclose(f); --g_file; } };
+struct BufFree { auto operator()(char* p) const -> void { delete[] p; --g_buf; } };
+struct ConnCloser { auto operator()(Connection* c) const -> void { conn_close(c); } };
 using FilePtr = std::unique_ptr<FILE, FileCloser>;
 using BufPtr = std::unique_ptr<char, BufFree>;
 using ConnPtr = std::unique_ptr<Connection, ConnCloser>;
 
 // fail_at: 0 = kein Fehler, 1 = erstes Senden scheitert, 2 = zweites Senden scheitert.
-bool send_report(const char* path, int fail_at) {
+auto send_report(const char* path, int fail_at) -> bool {
     FilePtr f{std::fopen(path, "r")};
     if (!f) return false;
     ++g_file;
@@ -31,7 +31,7 @@ bool send_report(const char* path, int fail_at) {
     return true;  // Freigabe in umgekehrter Reihenfolge: conn, buf, f
 }
 
-int main() {
+auto main() -> int {
     std::FILE* f = std::fopen("ok.txt", "w");
     std::fputs("SEMINAR 1\n", f);
     std::fclose(f);

@@ -75,7 +75,7 @@ antwortet, `take_buffer` wirft, wenn kein Puffer frei ist. `read_block`
 enthält danach keine einzige Prüfung mehr:
 
 ```cpp
-int read_block(int addr) {
+auto read_block(int addr) -> int {
     BusLock lock;
     Device dev{addr};
     PoolBuffer buf = take_buffer();

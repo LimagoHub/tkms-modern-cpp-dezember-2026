@@ -2,6 +2,6 @@
 struct Channel { explicit Channel(int v) : value{v} {} int value; };
 struct Gain    { explicit Gain(int v) : value{v} {} int value; };
 
-int configure(Channel channel, Gain gain) { return channel.value * 16 + gain.value; }
+auto configure(Channel channel, Gain gain) -> int { return channel.value * 16 + gain.value; }
 
-int setup() { return configure(Channel{1}, Gain{8}); }
+auto setup() -> int { return configure(Channel{1}, Gain{8}); }

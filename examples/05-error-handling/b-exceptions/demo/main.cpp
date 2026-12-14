@@ -4,7 +4,7 @@
 // Braucht eingeschaltete Exceptions.
 #include "raii.hpp"
 
-int checksum(const hw::Buffer& b) {
+auto checksum(const hw::Buffer& b) -> int {
     if (b.data[63] == 0) throw std::runtime_error("Pruefsumme falsch");
     int sum = 0;
     for (unsigned char c : b.data) sum += c;
@@ -12,7 +12,7 @@ int checksum(const hw::Buffer& b) {
 }
 
 // Nur Ablauf, keine Fehlerbehandlung.
-int read_block(int addr) {
+auto read_block(int addr) -> int {
     BusLock lock;
     Device dev{addr};
     PoolBuffer buf = take_buffer();
@@ -21,13 +21,13 @@ int read_block(int addr) {
 }
 
 // Nur Ablauf: alle Sensoren lesen und aufsummieren.
-int read_all(const int* addrs, int n) {
+auto read_all(const int* addrs, int n) -> int {
     int total = 0;
     for (int i = 0; i < n; ++i) total += read_block(addrs[i]);
     return total;
 }
 
-int main() {
+auto main() -> int {
     const int good[] = {1, 2};
     const int bad[]  = {1, 5, 2};
 

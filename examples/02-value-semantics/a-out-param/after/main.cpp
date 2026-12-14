@@ -5,7 +5,7 @@
 
 struct Stats { int min; int max; long sum; int count; };
 
-Stats compute_stats(const std::int16_t* samples, int n) {
+auto compute_stats(const std::int16_t* samples, int n) -> Stats {
     Stats s{32767, -32768, 0, 0};
     for (int i = 0; i < n; ++i) {
         if (samples[i] < s.min) s.min = samples[i];
@@ -16,7 +16,7 @@ Stats compute_stats(const std::int16_t* samples, int n) {
     return s;
 }
 
-int main() {
+auto main() -> int {
     const std::int16_t block1[] = {12, 15, 11, 14};
     const std::int16_t block2[] = {20, 22, 21, 23};
 

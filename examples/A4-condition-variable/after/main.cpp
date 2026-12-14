@@ -12,16 +12,16 @@ using Clock = std::chrono::steady_clock;
 
 class FrameQueue {
 public:
-    void push(Clock::time_point t) {
+    auto push(Clock::time_point t) -> void {
         { std::lock_guard<std::mutex> lock{m_}; q_.push_back(t); }
         cv_.notify_one();   // nach dem Entsperren: der Geweckte findet die Sperre frei
     }
-    void close() {
+    auto close() -> void {
         { std::lock_guard<std::mutex> lock{m_}; closed_ = true; }
         cv_.notify_all();
     }
     // Leer heisst: geschlossen und abgearbeitet. std::optional ab C++17.
-    std::optional<Clock::time_point> pop() {
+    auto pop() -> std::optional<Clock::time_point> {
         std::unique_lock<std::mutex> lock{m_};
         cv_.wait(lock, [this] { return !q_.empty() || closed_; });   // Praedikat: gegen spurious wakeups
         if (q_.empty()) return std::nullopt;
@@ -36,7 +36,7 @@ private:
     bool closed_ = false;
 };
 
-int main() {
+auto main() -> int {
     FrameQueue queue;
     std::thread consumer{[&queue] {
         while (const auto t = queue.pop()) {

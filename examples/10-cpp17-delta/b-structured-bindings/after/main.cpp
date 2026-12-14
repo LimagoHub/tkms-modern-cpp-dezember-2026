@@ -13,7 +13,7 @@ struct Stats {
     std::int32_t sum;
 };
 
-Stats block_stats(const std::array<std::int16_t, 8>& block) {
+auto block_stats(const std::array<std::int16_t, 8>& block) -> Stats {
     const auto [lo, hi] = std::minmax_element(block.begin(), block.end());
     return Stats{*lo, *hi, std::accumulate(block.begin(), block.end(), std::int32_t{0})};
 }
@@ -26,7 +26,7 @@ struct Register {
 constexpr std::array<Register, 4> registers{{
     {0x00, "CTRL"}, {0x01, "STATUS"}, {0x10, "DATA"}, {0x20, "IRQ"}}};
 
-int main() {
+auto main() -> int {
     const std::array<std::int16_t, 8> block{{12, -40, 7, 300, 0, -5, 18, 2}};
 
     const auto [min, max, sum] = block_stats(block);       // Namen statt s.min

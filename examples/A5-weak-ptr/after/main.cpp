@@ -10,15 +10,15 @@ public:
     explicit Device(std::string path) : path_{std::move(path)} { std::printf("open  %s\n", path_.c_str()); }
     ~Device() { std::printf("close %s\n", path_.c_str()); }
     Device(const Device&) = delete;
-    Device& operator=(const Device&) = delete;
-    void write(const char* msg) const { std::printf("  %s <- %s\n", path_.c_str(), msg); }
+    auto operator=(const Device&) -> Device& = delete;
+    auto write(const char* msg) const -> void { std::printf("  %s <- %s\n", path_.c_str(), msg); }
 private:
     std::string path_;
 };
 
 std::map<std::string, std::weak_ptr<Device>> cache;
 
-std::shared_ptr<Device> open_device(const std::string& path) {
+auto open_device(const std::string& path) -> std::shared_ptr<Device> {
     auto& slot = cache[path];
     // lock() prueft und sichert in einem Schritt. "if (!slot.expired()) slot.lock()"
     // sind zwei Schritte; dazwischen kann ein anderer Thread den letzten Besitzer loslassen.
@@ -28,7 +28,7 @@ std::shared_ptr<Device> open_device(const std::string& path) {
     return dev;
 }
 
-int main() {
+auto main() -> int {
     {
         auto a = open_device("COM3");
         auto b = open_device("COM3");   // dasselbe Geraet, kein zweites open

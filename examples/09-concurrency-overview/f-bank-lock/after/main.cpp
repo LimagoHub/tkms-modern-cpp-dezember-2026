@@ -9,11 +9,11 @@
 
 class Bank {
 public:
-    void print_balances() const {
+    auto print_balances() const -> void {
         std::lock_guard<std::mutex> lock{m_};
         print_balances_locked();
     }
-    void transfer(std::size_t from, std::size_t to, int amount, int work_ms) {
+    auto transfer(std::size_t from, std::size_t to, int amount, int work_ms) -> void {
         std::lock_guard<std::mutex> lock{m_};
         int slip = accounts_[from];
         slip -= amount;
@@ -22,12 +22,12 @@ public:
         accounts_[to] += amount;
         print_balances_locked();         // m_ ist nicht rekursiv: nicht print_balances()
     }
-    int sum() const {
+    auto sum() const -> int {
         std::lock_guard<std::mutex> lock{m_};
         return accounts_[0] + accounts_[1] + accounts_[2];
     }
 private:
-    void print_balances_locked() const {
+    auto print_balances_locked() const -> void {
         for (std::size_t i = 0; i < accounts_.size(); ++i)
             std::printf("Konto Nr. %u: Saldo %d Euro\n", static_cast<unsigned>(i + 1), accounts_[i]);
         std::printf("--------------------------\n");
@@ -36,7 +36,7 @@ private:
     std::array<int, 3> accounts_{{30, 50, 100}};
 };
 
-int main() {
+auto main() -> int {
     Bank bank;
     std::printf("Kontostand vorher:\n");
     bank.print_balances();

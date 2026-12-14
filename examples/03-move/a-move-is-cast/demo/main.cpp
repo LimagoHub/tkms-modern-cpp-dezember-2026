@@ -14,12 +14,12 @@ struct Probe {
 int Probe::copies = 0;
 int Probe::moves = 0;
 
-void report(const char* what) {
+auto report(const char* what) -> void {
     std::printf("%-34s Kopien=%d Moves=%d\n", what, Probe::copies, Probe::moves);
     Probe::copies = Probe::moves = 0;
 }
 
-int main() {
+auto main() -> int {
     Probe a;
     a.value = 42;
 

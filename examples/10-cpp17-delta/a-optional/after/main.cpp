@@ -12,19 +12,19 @@ struct Calibration {
 
 const std::array<bool, 4> eeprom_valid{{true, false, true, true}};
 
-std::optional<Calibration> read_calibration(int channel) {
+auto read_calibration(int channel) -> std::optional<Calibration> {
     if (channel < 0 || channel >= 4) return std::nullopt;
     if (!eeprom_valid[static_cast<std::size_t>(channel)]) return std::nullopt;
     return Calibration{10 * channel, 100 + channel};
 }
 
-std::optional<std::size_t> find_free_buffer(const std::array<bool, 8>& in_use) {
+auto find_free_buffer(const std::array<bool, 8>& in_use) -> std::optional<std::size_t> {
     for (std::size_t i = 0; i < in_use.size(); ++i)
         if (!in_use[i]) return i;
     return std::nullopt;
 }
 
-int main() {
+auto main() -> int {
     for (int ch = 0; ch < 3; ++ch) {
         if (const auto cal = read_calibration(ch))      // true, wenn ein Wert da ist
             std::printf("Kanal %d: offset %d, gain %d\n", ch, cal->offset, cal->gain);
