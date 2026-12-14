@@ -1,4 +1,4 @@
-# limago-modern-cpp-september-2026
+# tkms-modern-cpp-dezember-2026
 
 Seminar „Modernes C++" (C++11/14/17)
 
@@ -277,6 +277,164 @@ Pfad: [`exercises/03-move`](exercises/03-move/), Aufgabenstellung in [`task.md`]
 Ein Geräte-Handle im C++98-Stil ist nicht kopierbar und wandert deshalb als Zeiger durchs Programm, ein Deskriptor bleibt offen. Du machst das Handle verschiebbar und stellst auf Werte um, ohne `new` und `delete`.
 
 Ausführlich, mit Stolpersteinen und Diskussionspunkten: [`examples/03-move/README.md`](examples/03-move/README.md).
+
+### Anhang zu move: `std::forward`
+
+Zum Nachlesen, ohne Übung. `std::forward` gehört zu move, weil es dieselbe Frage stellt: Darf aus diesem Objekt verschoben werden? Gebraucht wird es aber nur in Templates, deshalb kommt es im Seminar frühestens in Baustein 06 vor. Lesen können sollte man es trotzdem, denn es steht in jedem `emplace` und in jeder Fabrikfunktion der Standardbibliothek.
+
+#### Das Problem
+
+Eine Funktion soll ihr Argument an einen Konstruktor oder eine andere Funktion weiterreichen, und zwar so, wie es hereinkam: als lvalue, wenn der Aufrufer ein benanntes Objekt übergeben hat (dann wird kopiert), als rvalue, wenn er ein temporäres Objekt oder `std::move(x)` übergeben hat (dann wird verschoben). Typische Fälle sind `emplace_back`, `std::make_unique` und Wrapper, die vor dem eigentlichen Aufruf eine Sperre nehmen oder messen.
+
+Ohne Templates schreibt man dafür zwei Überladungen, eine mit `const Frame&` und eine mit `Frame&&`. Bei einem Parameter geht das. Bei drei Parametern sind es acht Überladungen, bei n Parametern 2^n.
+
+#### Forwarding reference
+
+In einem Template ist `T&&` mit abgeleitetem `T` keine rvalue-Referenz, sondern eine *forwarding reference* (C++11; der Begriff steht seit C++17 im Standard, vorher war bei Scott Meyers *universal reference* üblich). Sie bindet an alles, und `T` merkt sich, was übergeben wurde:
+
+```cpp
+template <typename T>
+void put(T&& arg);
+
+Frame f;
+put(f);             // lvalue: T = Frame&, Parameter Frame& && -> Frame&
+put(Frame{});       // rvalue: T = Frame,  Parameter Frame&&
+put(std::move(f));  // rvalue: T = Frame,  Parameter Frame&&
+```
+
+Möglich macht das *reference collapsing* (C++11): Eine Referenz auf eine Referenz wird zu `&`, sobald eine der beiden `&` ist. Nur `&& &&` ergibt `&&`. Schreiben darf man `Frame& &&` nicht direkt, es entsteht nur bei Ableitung, über Typaliase und mit `decltype`.
+
+Eine forwarding reference ist es nur, wenn genau `T&&` dasteht und `T` an dieser Stelle abgeleitet wird:
+
+| Schreibweise | Was es ist |
+|---|---|
+| `template <typename T> void f(T&& x)` | forwarding reference |
+| `auto&& x = ausdruck;` | forwarding reference (C++11) |
+| `[](auto&& x) { ... }` | forwarding reference (generisches Lambda, C++14) |
+| `void f(Device&& d)` | rvalue-Referenz, kein Template |
+| `template <typename T> void f(const T&& x)` | rvalue-Referenz, wegen `const` |
+| `template <typename T> void f(std::vector<T>&& v)` | rvalue-Referenz, `T&&` steht nicht allein |
+| `template <typename T> class Queue { void push(T&& x); };` | rvalue-Referenz: `T` steht beim Aufruf von `push` schon fest |
+
+Die letzte Zeile ist die häufigste Verwechslung. `Queue<Frame>::push` nimmt `Frame&&` und sonst nichts. Deshalb hat `std::vector` ein `push_back(const T&)` und ein `push_back(T&&)`, aber nur ein `emplace_back(Args&&...)`, das selbst ein Template ist.
+
+#### Das Problem im Problem
+
+Im Rumpf hat der Parameter einen Namen, und alles mit Namen ist ein lvalue, auch wenn sein Typ `Frame&&` ist:
+
+```cpp
+template <typename T>
+void put(T&& arg) {
+    queue_.push_back(arg);             // immer Kopie
+    queue_.push_back(std::move(arg));  // immer Move, auch aus dem f des Aufrufers
+}
+```
+
+Die erste Zeile verschenkt den Move. Die zweite verschiebt aus einem Objekt, das der Aufrufer noch benutzen will: Nach `put(f)` ist `f` verlassen, ohne dass an der Aufrufstelle `std::move` steht.
+
+#### `std::forward`
+
+`std::forward<T>(arg)` (C++11, Header `<utility>`) ist ein bedingter Cast. Ist `T` eine lvalue-Referenz, bleibt `arg` ein lvalue. Sonst wird es ein rvalue. Im Kern ist es `static_cast<T&&>(arg)`, reference collapsing erledigt den Rest.
+
+```cpp
+template <typename T>
+void put(T&& arg) {
+    queue_.push_back(std::forward<T>(arg)); // Kopie bei lvalue, Move bei rvalue
+}
+```
+
+`std::move` castet immer, `std::forward` nur, wenn das Argument ein rvalue war. Beide bewegen nichts. Was passiert, entscheidet wie bei `std::move` der Konstruktor, der danach ausgewählt wird.
+
+Mit variadischen Templates (C++11) geht das für beliebig viele Argumente. So sieht ein `emplace` in einem Ringpuffer mit festem Speicher aus, ohne Heap:
+
+```cpp
+template <typename... Args>
+T& emplace(Args&&... args) {
+    void* slot = next_free_slot();                       // fester Speicher
+    return *::new (slot) T(std::forward<Args>(args)...); // placement new, <new>
+}
+
+devices.emplace(bus, 0x40);   // konstruiert direkt im Slot, kein temporäres Objekt
+```
+
+`std::make_unique` (C++14) ist dasselbe Muster mit `new`. Auf einer C++11-Toolchain schreibt man es sich selbst, die Fassung für Einzelobjekte ist drei Zeilen lang:
+
+```cpp
+template <typename T, typename... Args>
+std::unique_ptr<T> make_unique(Args&&... args) {
+    return std::unique_ptr<T>(new T(std::forward<Args>(args)...));
+}
+```
+
+Ein Wrapper, der unter einer Sperre aufruft, reicht sowohl das Funktionsobjekt als auch die Argumente weiter:
+
+```cpp
+template <typename F, typename... Args>
+decltype(auto) with_lock(std::mutex& m, F&& f, Args&&... args) {   // decltype(auto): C++14
+    std::lock_guard<std::mutex> lock(m);
+    return std::forward<F>(f)(std::forward<Args>(args)...);
+}
+```
+
+In C++11 braucht das einen nachgestellten Rückgabetyp mit `decltype(...)`. Ab C++17 ruft man `std::invoke(std::forward<F>(f), std::forward<Args>(args)...)` auf (Header `<functional>`), dann gehen auch Zeiger auf Memberfunktionen.
+
+#### Was man wissen muss
+
+- Das Template-Argument von `std::forward` muss der abgeleitete Typ sein, also `T` aus `T&&`. `std::forward(arg)` ohne Argument kompiliert absichtlich nicht: Der Parameter von `std::forward` ist nicht ableitbar, weil die Information in `T` steckt und nicht in `arg`.
+- In generischen Lambdas (C++14) gibt es kein benanntes `T`. Dort schreibt man `std::forward<decltype(x)>(x)`. Das funktioniert, weil `std::forward<Frame&&>` dasselbe liefert wie `std::forward<Frame>`.
+- `auto&&` in einer range-for-Schleife (`for (auto&& frame : frames)`) bindet an alles, auch an die Proxy-Objekte von `std::vector<bool>`. Das ist der übliche Grund, warum es in generischem Code steht.
+
+#### Fallstricke
+
+**Zweimal forwarden.** `std::forward` kann verschieben. Wer dasselbe Argument zweimal weiterreicht, übergibt beim zweiten Mal womöglich ein verlassenes Objekt:
+
+```cpp
+template <typename T>
+void store(T&& frame) {
+    log_.push_back(std::forward<T>(frame));    // bei rvalue: Move
+    queue_.push_back(std::forward<T>(frame));  // bekommt einen leeren Frame
+}
+```
+
+Nur beim letzten Gebrauch forwarden, vorher als lvalue verwenden.
+
+**Falscher Typ in den spitzen Klammern.** `std::forward<Frame>(f)` mit einem beliebigen `f` ist ein `std::move`. Steht dort nicht der abgeleitete Typ, ist es kein Weiterreichen mehr, sondern ein versteckter Move.
+
+**Ein Forwarding-Konstruktor kapert die Kopie.**
+
+```cpp
+class Connection {
+public:
+    template <typename S>
+    explicit Connection(S&& endpoint) : endpoint_(std::forward<S>(endpoint)) {}
+private:
+    std::string endpoint_;
+};
+
+Connection a{"10.0.0.1:502"};
+Connection b{a};   // wählt den Template-Konstruktor, nicht den Kopierkonstruktor
+```
+
+`a` ist ein nicht-`const` lvalue. Das Template wird mit `S = Connection&` zu `Connection(Connection&)` und passt damit besser als der Kopierkonstruktor `Connection(const Connection&)`, der ein `const` ergänzen müsste. Hier endet das mit einem Compilefehler, dessen Meldung auf `endpoint_` zeigt statt auf die Kopie. Passt die Konvertierung zufällig, kompiliert es und tut etwas anderes. Abhilfe in C++14 ist eine Einschränkung des Templates:
+
+```cpp
+template <typename S,
+          typename = std::enable_if_t<std::is_constructible<std::string, S&&>::value>>
+explicit Connection(S&& endpoint) : endpoint_(std::forward<S>(endpoint)) {}
+```
+
+In C++11 heißt es `typename std::enable_if<...>::type`. Für einen einzelnen Parameter ist es oft einfacher, ganz auf das Template zu verzichten: `explicit Connection(std::string endpoint) : endpoint_(std::move(endpoint)) {}`. Das kostet einen zusätzlichen Move und ist dafür eine normale Funktion.
+
+**Was sich nicht forwarden lässt.** Ein paar Argumente gehen durch eine forwarding reference anders oder gar nicht durch:
+
+- `NULL` und `0` werden als Ganzzahl abgeleitet, nicht als Zeiger. `emplace(NULL)` scheitert, wenn der Konstruktor einen Zeiger erwartet. `nullptr` (C++11) funktioniert.
+- Eine geschweifte Liste hat keinen Typ, der sich ableiten ließe: `std::make_unique<std::vector<int>>({1, 2, 3})` kompiliert nicht. Erst eine Variable anlegen oder `std::initializer_list<int>{1, 2, 3}` schreiben.
+- Ein Bitfeld kann nicht an eine nicht-`const` Referenz gebunden werden. `emplace(reg.mode)` mit einem Bitfeld `mode` scheitert. Erst in eine lokale Variable kopieren.
+- Der Name einer überladenen Funktion ist kein Typ. `with_lock(m, reset, dev)` scheitert, wenn es mehrere `reset` gibt. Ein Lambda drumherum löst das.
+
+#### Merksatz
+
+`std::move` sagt: Ich gebe den Besitz ab. `std::forward` sagt: Ich gebe weiter, wie ich es bekommen habe, und das geht nur in einem Template.
 
 ## 04 types-invariants
 
