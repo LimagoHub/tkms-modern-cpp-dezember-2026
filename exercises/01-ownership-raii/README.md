@@ -18,6 +18,8 @@ Ausgänge mehr, an denen man etwas vergessen kann.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | Ausgangscode, klassischer Stil, ein Fehlerausgang lässt etwas offen |
+| [`solution/`](solution/main.cpp) | Lösung mit `DevicePtr` und `FilePtr` |
+| [`solution-zusatz/`](solution-zusatz/main.cpp) | Lösung Zusatz 2: eigene RAII-Klasse für einen `int`-Deskriptor |
 
 ## Übung
 
