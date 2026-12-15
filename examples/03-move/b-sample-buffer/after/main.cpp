@@ -25,7 +25,7 @@ public:
 
     // Eine Zuweisung fuer beide Faelle: Der Parameter wird kopiert oder
     // verschoben, dann getauscht. Der alte Inhalt stirbt mit dem Parameter.
-    auto operator=(SampleBuffer o) noexcept -> SampleBuffer& { swap(o); return *this; }
+    auto operator=(SampleBuffer other) noexcept -> SampleBuffer& { swap(other); return *this; }
 
     auto swap(SampleBuffer& o) noexcept -> void {
         std::swap(data_, o.data_);

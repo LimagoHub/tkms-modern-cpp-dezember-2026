@@ -130,6 +130,53 @@ Der dritte steht in der Kopierzuweisung und zeigt sich nur bei `a = a`.
 Fragen im Seminar: Wo steckt der dritte Fehler? Warum kopiert der `vector`,
 obwohl es einen Move-Konstruktor gibt?
 
+<details>
+<summary><b>Auflösung in Bildern</b> (erst nach der Diskussion aufklappen)</summary>
+
+Farbe = Besitzer, rot = Block ohne Besitzer, grau durchgestrichen =
+freigegeben. In jedem Block stehen die Werte, oben rechts `g_live`.
+
+**Move-Zuweisung, Ausgangslage:** `a` besitzt Block A mit dem Messwert 1,
+`b` besitzt Block B.
+
+![Ausgangslage](b-sample-buffer/img/move-0-ausgangslage.svg)
+
+**before, `b = std::move(a)`:** `b.data_` wird überschrieben, ohne Block B
+freizugeben. Block B hat keinen Besitzer mehr (Fehler 1).
+
+![before: Zuweisung](b-sample-buffer/img/move-before-1-zuweisung.svg)
+
+**before, Blockende:** `~b` gibt Block A frei, Block B bleibt übrig.
+
+![before: Blockende](b-sample-buffer/img/move-before-2-blockende.svg)
+
+**after, Teil 1:** Der Parameter `other` entsteht per Move-Konstruktor und
+übernimmt Block A.
+
+![after: Parameter](b-sample-buffer/img/move-after-1-parameter.svg)
+
+**after, Teil 2:** `swap(other)` tauscht die Member. `b` besitzt jetzt A,
+`other` den alten Block B.
+
+![after: swap](b-sample-buffer/img/move-after-2-swap.svg)
+
+**after, Teil 3:** `~other` gibt Block B frei. Zu keinem Zeitpunkt ist ein
+Block ohne Besitzer.
+
+![after: Parameter stirbt](b-sample-buffer/img/move-after-3-parameter-stirbt.svg)
+
+**vector wächst, before:** Move ist nicht `noexcept`, also kopiert `vector`.
+Jede Kopie holt einen neuen Block, danach werden die alten freigegeben.
+
+![before: vector kopiert](b-sample-buffer/img/vector-before-kopie.svg)
+
+**vector wächst, after:** Move ist `noexcept`, also verschiebt `vector`.
+Die neuen Elemente übernehmen die alten Blöcke, nichts wird kopiert.
+
+![after: vector verschiebt](b-sample-buffer/img/vector-after-move.svg)
+
+</details>
+
 ### c-pool-deleter: Ein Deleter mit Zustand wandert mit
 
 Pfad: [`c-pool-deleter/demo`](c-pool-deleter/demo/main.cpp), Pool in [`pool.hpp`](c-pool-deleter/demo/pool.hpp)
