@@ -11,8 +11,9 @@ enum class PwmChannel { ch0, ch1, ch2, ch3 };   // C++11
 
 class PwmOutput {
 public:
-    // Vorbedingung: period > 0. Siehe Trainerfassung zu der Frage, was ein
-    // Konstruktor ohne Exceptions tun kann, wenn sie verletzt ist.
+    // Vorbedingung: period > 0, geprueft mit assert (nur im Debug-Build).
+    // Zum Nachdenken: Was kann ein Konstruktor ohne Exceptions tun, wenn
+    // die Vorbedingung verletzt ist?
     PwmOutput(PwmChannel channel, microseconds period)
         : channel_{channel}, period_{period}, percent_{0} {
         assert(period > microseconds::zero());
