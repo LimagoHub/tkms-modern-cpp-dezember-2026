@@ -136,44 +136,48 @@ obwohl es einen Move-Konstruktor gibt?
 Farbe = Besitzer, rot = Block ohne Besitzer, grau durchgestrichen =
 freigegeben. In jedem Block stehen die Werte, oben rechts `g_live`.
 
-**Move-Zuweisung, Ausgangslage:** `a` besitzt Block A mit dem Messwert 1,
-`b` besitzt Block B.
+**Ausgangslage:** `a` besitzt Block A mit dem Messwert 1, `b` besitzt
+Block B.
 
-![Ausgangslage](b-sample-buffer/img/move-0-ausgangslage.svg)
+![Ausgangslage](b-sample-buffer/img/01-ausgangslage.svg)
 
-**before, `b = std::move(a)`:** `b.data_` wird überschrieben, ohne Block B
+#### before
+
+**`b = std::move(a)`:** `b.data_` wird überschrieben, ohne Block B
 freizugeben. Block B hat keinen Besitzer mehr (Fehler 1).
 
-![before: Zuweisung](b-sample-buffer/img/move-before-1-zuweisung.svg)
+![before: Zuweisung](b-sample-buffer/img/02-before-move-zuweisung.svg)
 
-**before, Blockende:** `~b` gibt Block A frei, Block B bleibt übrig.
+**Blockende:** `~b` gibt Block A frei, Block B bleibt übrig.
 
-![before: Blockende](b-sample-buffer/img/move-before-2-blockende.svg)
+![before: Blockende](b-sample-buffer/img/03-before-move-blockende.svg)
 
-**after, Teil 1:** Der Parameter `other` entsteht per Move-Konstruktor und
-übernimmt Block A.
+**vector wächst:** Move ist nicht `noexcept`, also kopiert `vector`. Jede
+Kopie holt einen neuen Block, danach werden die alten freigegeben.
 
-![after: Parameter](b-sample-buffer/img/move-after-1-parameter.svg)
+![before: vector kopiert](b-sample-buffer/img/04-before-vector-kopie.svg)
 
-**after, Teil 2:** `swap(other)` tauscht die Member. `b` besitzt jetzt A,
-`other` den alten Block B.
+#### after
 
-![after: swap](b-sample-buffer/img/move-after-2-swap.svg)
+**`b = std::move(a)`, Teil 1:** Der Parameter `other` entsteht per
+Move-Konstruktor und übernimmt Block A.
 
-**after, Teil 3:** `~other` gibt Block B frei. Zu keinem Zeitpunkt ist ein
-Block ohne Besitzer.
+![after: Parameter](b-sample-buffer/img/05-after-move-parameter.svg)
 
-![after: Parameter stirbt](b-sample-buffer/img/move-after-3-parameter-stirbt.svg)
+**Teil 2:** `swap(other)` tauscht die Member. `b` besitzt jetzt A, `other`
+den alten Block B.
 
-**vector wächst, before:** Move ist nicht `noexcept`, also kopiert `vector`.
-Jede Kopie holt einen neuen Block, danach werden die alten freigegeben.
+![after: swap](b-sample-buffer/img/06-after-move-swap.svg)
 
-![before: vector kopiert](b-sample-buffer/img/vector-before-kopie.svg)
+**Teil 3:** `~other` gibt Block B frei. Zu keinem Zeitpunkt ist ein Block
+ohne Besitzer.
 
-**vector wächst, after:** Move ist `noexcept`, also verschiebt `vector`.
-Die neuen Elemente übernehmen die alten Blöcke, nichts wird kopiert.
+![after: Parameter stirbt](b-sample-buffer/img/07-after-move-parameter-stirbt.svg)
 
-![after: vector verschiebt](b-sample-buffer/img/vector-after-move.svg)
+**vector wächst:** Move ist `noexcept`, also verschiebt `vector`. Die
+neuen Elemente übernehmen die alten Blöcke, nichts wird kopiert.
+
+![after: vector verschiebt](b-sample-buffer/img/08-after-vector-move.svg)
 
 </details>
 
