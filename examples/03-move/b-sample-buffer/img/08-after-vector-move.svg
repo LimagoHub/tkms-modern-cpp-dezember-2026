@@ -1,118 +1,152 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="592" viewBox="0 0 1000 592">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="812" viewBox="0 0 1000 812">
 <defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8560c"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker><marker id="mbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a1b9a"/></marker></defs>
-<rect x="0" y="0" width="1000" height="592" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<rect x="0" y="0" width="1000" height="812" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
 <text x="20" y="32" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="20" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">after: vector wächst von 4 auf 8 (5. emplace_back)</text>
 <rect x="20" y="46" width="960" height="34" rx="4" fill="#f3f3f3" stroke="#ccc" stroke-width="1"/>
 <text x="32" y="69" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">v.emplace_back();   // Move-Konstruktor ist noexcept</text>
 <text x="968" y="69" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="13" text-anchor="end" font-weight="bold" font-style="normal" fill="#444">Ausgabe: 0 Kopien beim Wachsen   </text>
-<rect x="12" y="100" width="488" height="380" rx="6" fill="#f8f8f8" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="24" y="118" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#777">Alter Speicher von v: Kapazität 4</text>
-<text x="24" y="134" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#777">danach freigegeben</text>
-<rect x="512" y="100" width="476" height="380" rx="6" fill="#f8f8f8" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="524" y="118" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#777">Neuer Speicher von v: Kapazität 8</text>
-<text x="524" y="134" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#777">[5] bis [7] noch frei</text>
-<g opacity="0.45">
-<rect x="40" y="150" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
-<text x="48" y="167" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[0]</text>
-<text x="48" y="183" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: nullptr   cap_: 0   size_: 0</text>
-</g>
-<text x="278" y="148" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 0</text>
-<rect x="278" y="154" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="295.0" y="176" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="312" y="154" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="329.0" y="176" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="346" y="154" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="363.0" y="176" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="380" y="154" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="397.0" y="176" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="12" y="92" width="330" height="150" rx="6" fill="#fafafa" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="24" y="110" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#777">Stack von main()</text>
 <g opacity="1">
-<rect x="540" y="150" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
-<text x="548" y="167" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[0]</text>
-<text x="548" y="183" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: ●   cap_: 4   size_: 0</text>
+<rect x="40" y="120" width="280" height="30" rx="0" fill="#ece0f5" stroke="#333" stroke-width="1.2"/>
+<text x="48" y="140" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="13.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">v : vector&lt;SampleBuffer&gt;</text>
+<rect x="40" y="150" width="280" height="28" rx="0" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<line x1="120" y1="150" x2="120" y2="178" stroke="#aaa"/>
+<text x="48" y="169" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Elemente*</text>
+<text x="130" y="169" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000"></text>
+<rect x="40" y="178" width="280" height="28" rx="0" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<line x1="120" y1="178" x2="120" y2="206" stroke="#aaa"/>
+<text x="48" y="197" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">size</text>
+<text x="130" y="197" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">5</text>
+<rect x="40" y="206" width="280" height="28" rx="0" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<line x1="120" y1="206" x2="120" y2="234" stroke="#aaa"/>
+<text x="48" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">capacity</text>
+<text x="130" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">8</text>
+<rect x="40" y="120" width="280" height="114" rx="0" fill="none" stroke="#222" stroke-width="1.6"/>
 </g>
-<path d="M540,170 L520,170 L520,171.0 L418,171.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
-<circle cx="540" cy="170" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
-<g opacity="0.45">
-<rect x="40" y="214" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
-<text x="48" y="231" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[1]</text>
-<text x="48" y="247" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: nullptr   cap_: 0   size_: 0</text>
+<rect x="380" y="120" width="26" height="18" rx="0" fill="#ece0f5" stroke="#6a1b9a" stroke-width="2"/>
+<text x="416" y="134" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">v besitzt das Element-Array (Speicher für die SampleBuffer-Objekte)</text>
+<rect x="380" y="150" width="26" height="18" rx="0" fill="#dce8f7" stroke="#1f5fa8" stroke-width="2"/>
+<text x="416" y="164" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">jedes Element besitzt seinen int-Block (new int[4])</text>
+<text x="380" y="196" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" font-weight="normal" font-style="italic" fill="#777">v kennt die int-Blöcke nicht. Es ruft nur Konstruktoren und Destruktoren der Elemente auf.</text>
+<rect x="12" y="256" width="976" height="436" rx="6" fill="#f4f4f4" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="24" y="274" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#777">Heap</text>
+<rect x="28" y="290" width="234" height="270" rx="4" fill="none" stroke="#6a1b9a" stroke-width="2.4" stroke-dasharray="8 4"/>
+<text x="36" y="306" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#6a1b9a">altes Element-Array, Kapazität 4</text>
+<rect x="528" y="290" width="234" height="362" rx="4" fill="none" stroke="#6a1b9a" stroke-width="2.4"/>
+<text x="536" y="306" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#6a1b9a">neues Element-Array, Kapazität 8</text>
+<text x="540" y="636" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#6a1b9a">[5] bis [7]: noch kein Objekt</text>
+<text x="36" y="576" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#6a1b9a">danach von v freigegeben</text>
+<path d="M320,164 L360,164 L360,236 L646,236 L646,286" fill="none" stroke="#6a1b9a" stroke-width="2.2" marker-end="url(#mn)"/>
+<circle cx="320" cy="164" r="5" fill="#6a1b9a" stroke="#fff" stroke-width="1.5"/>
+<path d="M150,234 L150,286" stroke="#aaa" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#mg)"/>
+<text x="158" y="268" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#999">vorher</text>
+<g opacity="0.5">
+<rect x="40" y="318" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
+<text x="48" y="335" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[0] : SampleBuffer</text>
+<text x="48" y="351" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ nullptr  cap_ 0  size_ 0</text>
 </g>
-<text x="278" y="212" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 1</text>
-<rect x="278" y="218" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="295.0" y="240" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="312" y="218" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="329.0" y="240" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="346" y="218" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="363.0" y="240" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="380" y="218" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="397.0" y="240" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<text x="278" y="316" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 0</text>
+<rect x="278" y="322" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="295.0" y="344" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="312" y="322" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="329.0" y="344" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="346" y="322" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="363.0" y="344" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="380" y="322" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="397.0" y="344" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
 <g opacity="1">
-<rect x="540" y="214" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
-<text x="548" y="231" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[1]</text>
-<text x="548" y="247" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: ●   cap_: 4   size_: 0</text>
+<rect x="540" y="318" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
+<text x="548" y="335" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[0] : SampleBuffer</text>
+<text x="548" y="351" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ ●  cap_ 4  size_ 0</text>
 </g>
-<path d="M540,234 L516,234 L516,235.0 L418,235.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
-<circle cx="540" cy="234" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
-<g opacity="0.45">
-<rect x="40" y="278" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
-<text x="48" y="295" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[2]</text>
-<text x="48" y="311" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: nullptr   cap_: 0   size_: 0</text>
+<path d="M540,338 L520,338 L520,339.0 L418,339.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
+<circle cx="540" cy="338" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="426" y="364" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="italic" fill="#1f5fa8">Move-Konstruktor</text>
+<g opacity="0.5">
+<rect x="40" y="382" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
+<text x="48" y="399" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[1] : SampleBuffer</text>
+<text x="48" y="415" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ nullptr  cap_ 0  size_ 0</text>
 </g>
-<text x="278" y="276" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 2</text>
-<rect x="278" y="282" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="295.0" y="304" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="312" y="282" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="329.0" y="304" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="346" y="282" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="363.0" y="304" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="380" y="282" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="397.0" y="304" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<text x="278" y="380" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 1</text>
+<rect x="278" y="386" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="295.0" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="312" y="386" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="329.0" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="346" y="386" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="363.0" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="380" y="386" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="397.0" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
 <g opacity="1">
-<rect x="540" y="278" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
-<text x="548" y="295" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[2]</text>
-<text x="548" y="311" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: ●   cap_: 4   size_: 0</text>
+<rect x="540" y="382" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
+<text x="548" y="399" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[1] : SampleBuffer</text>
+<text x="548" y="415" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ ●  cap_ 4  size_ 0</text>
 </g>
-<path d="M540,298 L512,298 L512,299.0 L418,299.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
-<circle cx="540" cy="298" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
-<g opacity="0.45">
-<rect x="40" y="342" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
-<text x="48" y="359" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[3]</text>
-<text x="48" y="375" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: nullptr   cap_: 0   size_: 0</text>
+<path d="M540,402 L516,402 L516,403.0 L418,403.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
+<circle cx="540" cy="402" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="426" y="428" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="italic" fill="#1f5fa8">Move-Konstruktor</text>
+<g opacity="0.5">
+<rect x="40" y="446" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
+<text x="48" y="463" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[2] : SampleBuffer</text>
+<text x="48" y="479" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ nullptr  cap_ 0  size_ 0</text>
 </g>
-<text x="278" y="340" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 3</text>
-<rect x="278" y="346" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="295.0" y="368" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="312" y="346" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="329.0" y="368" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="346" y="346" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="363.0" y="368" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="380" y="346" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
-<text x="397.0" y="368" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<text x="278" y="444" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 2</text>
+<rect x="278" y="450" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="295.0" y="472" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="312" y="450" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="329.0" y="472" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="346" y="450" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="363.0" y="472" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="380" y="450" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="397.0" y="472" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
 <g opacity="1">
-<rect x="540" y="342" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
-<text x="548" y="359" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[3]</text>
-<text x="548" y="375" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: ●   cap_: 4   size_: 0</text>
+<rect x="540" y="446" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
+<text x="548" y="463" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[2] : SampleBuffer</text>
+<text x="548" y="479" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ ●  cap_ 4  size_ 0</text>
 </g>
-<path d="M540,362 L508,362 L508,363.0 L418,363.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
-<circle cx="540" cy="362" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<path d="M540,466 L512,466 L512,467.0 L418,467.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
+<circle cx="540" cy="466" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="426" y="492" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="italic" fill="#1f5fa8">Move-Konstruktor</text>
+<g opacity="0.5">
+<rect x="40" y="510" width="210" height="40" rx="0" fill="#eeeeee" stroke="#333" stroke-width="1.2"/>
+<text x="48" y="527" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">alt[3] : SampleBuffer</text>
+<text x="48" y="543" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ nullptr  cap_ 0  size_ 0</text>
+</g>
+<text x="278" y="508" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">Block 3</text>
+<rect x="278" y="514" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="295.0" y="536" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="312" y="514" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="329.0" y="536" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="346" y="514" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="363.0" y="536" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="380" y="514" width="34" height="34" rx="0" fill="#dce8f7" stroke="#222" stroke-width="1.4"/>
+<text x="397.0" y="536" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
 <g opacity="1">
-<rect x="540" y="406" width="210" height="40" rx="0" fill="#dff0df" stroke="#333" stroke-width="1.2"/>
-<text x="548" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[4]</text>
-<text x="548" y="439" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_: ●   cap_: 4   size_: 0</text>
+<rect x="540" y="510" width="210" height="40" rx="0" fill="#dce8f7" stroke="#333" stroke-width="1.2"/>
+<text x="548" y="527" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[3] : SampleBuffer</text>
+<text x="548" y="543" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ ●  cap_ 4  size_ 0</text>
 </g>
-<text x="778" y="404" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">neu durch emplace_back</text>
-<rect x="778" y="410" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
-<text x="795.0" y="432" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="812" y="410" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
-<text x="829.0" y="432" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="846" y="410" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
-<text x="863.0" y="432" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<rect x="880" y="410" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
-<text x="897.0" y="432" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
-<path d="M750,426 L760,426 L760,427.0 L774,427.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#mo)"/>
-<circle cx="750" cy="426" r="5" fill="#2e7d32" stroke="#fff" stroke-width="1.5"/>
-<text x="20" y="498" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Der Move-Konstruktor ist noexcept, also verschiebt vector die Elemente: neu[i] übernimmt den Block von alt[i].</text>
-<text x="20" y="520" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Kein neuer Block, keine Kopie der Werte. alt[0] bis alt[3] sind leer und werden ohne delete[] zerstört.</text>
-<text x="20" y="542" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Werte: cap_=4, size_=0, Inhalt "?" (new int[4] initialisiert nicht). Gleiches gilt bei 1→2 und 2→4.</text>
-<text x="20" y="564" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Wachstumsfaktor: libstdc++ (GCC 13.3) verdoppelt, gemessen. MSVC wächst um 1,5, dort nicht gemessen.</text>
+<path d="M540,530 L508,530 L508,531.0 L418,531.0" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ma)"/>
+<circle cx="540" cy="530" r="5" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="426" y="556" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" font-weight="normal" font-style="italic" fill="#1f5fa8">Move-Konstruktor</text>
+<g opacity="1">
+<rect x="540" y="574" width="210" height="40" rx="0" fill="#dff0df" stroke="#333" stroke-width="1.2"/>
+<text x="548" y="591" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" text-anchor="start" font-weight="bold" font-style="normal" fill="#000">neu[4] : SampleBuffer</text>
+<text x="548" y="607" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">data_ ●  cap_ 4  size_ 0</text>
+</g>
+<text x="778" y="572" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#333">neu: emplace_back</text>
+<rect x="778" y="578" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
+<text x="795.0" y="600" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="812" y="578" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
+<text x="829.0" y="600" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="846" y="578" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
+<text x="863.0" y="600" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<rect x="880" y="578" width="34" height="34" rx="0" fill="#dff0df" stroke="#222" stroke-width="1.4"/>
+<text x="897.0" y="600" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#999">?</text>
+<path d="M750,594 L770,594 L770,595.0 L774,595.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#mo)"/>
+<circle cx="750" cy="594" r="5" fill="#2e7d32" stroke="#fff" stroke-width="1.5"/>
+<text x="20" y="718" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">v holt ein neues Element-Array und baut darin neu[i] aus alt[i] mit dem Move-Konstruktor von SampleBuffer.</text>
+<text x="20" y="740" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Dieser Move-Konstruktor übergibt den int-Block (std::exchange): neu[i] besitzt Block i, alt[i] ist leer.</text>
+<text x="20" y="762" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Dann zerstört v die leeren alten Elemente (kein delete[]) und gibt das alte Array frei. Kein int-Block wird kopiert.</text>
+<text x="20" y="784" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#000">Inhalt "?": new int[4] initialisiert nicht. Wachstum: libstdc++ verdoppelt (gemessen), MSVC Faktor 1,5 (nicht gemessen).</text>
 </svg>
