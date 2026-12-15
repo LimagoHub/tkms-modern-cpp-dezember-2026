@@ -13,13 +13,13 @@ public:
     DeviceHandle(const DeviceHandle&) = delete;             // C++11
     auto operator=(const DeviceHandle&) -> DeviceHandle& = delete;
 
-    DeviceHandle(DeviceHandle&& o) noexcept                 // C++11
-        : fd_{std::exchange(o.fd_, -1)} {}                  // std::exchange: C++14
+    DeviceHandle(DeviceHandle&& other) noexcept             // C++11
+        : fd_{std::exchange(other.fd_, -1)} {}              // std::exchange: C++14
 
-    auto operator=(DeviceHandle&& o) noexcept -> DeviceHandle& {
-        if (this != &o) {
+    auto operator=(DeviceHandle&& other) noexcept -> DeviceHandle& {
+        if (this != &other) {
             reset();                                        // eigenen Deskriptor zuerst schliessen
-            fd_ = std::exchange(o.fd_, -1);
+            fd_ = std::exchange(other.fd_, -1);
         }
         return *this;
     }
