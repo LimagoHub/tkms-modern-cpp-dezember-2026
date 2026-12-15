@@ -142,6 +142,48 @@ Pool zurück. Das Programm verschiebt, setzt zurück und wandelt in einen
 Frage im Seminar: Erst die Ausgabe der fünf Schritte vorhersagen, dann laufen
 lassen. Welcher Pool bekommt am Ende den Puffer, und warum ist das falsch?
 
+<details>
+<summary><b>Auflösung Schritt für Schritt</b> (erst nach der Vorhersage aufklappen)</summary>
+
+Speicheraufbau vor Schritt 1: zwei Pools mit je vier Puffern, zwei
+`PoolBuffer` mit je zwei Zeigern, alles auf dem Stack.
+
+![Speicheraufbau](c-pool-deleter/img/speicheraufbau.svg)
+
+![Wer zeigt worauf](c-pool-deleter/img/zeiger.svg)
+
+**Schritt 0:** `a` gehört zu `x`, `b` zu `y`. Jeder Deleter kennt seinen Pool.
+
+![Schritt 0](c-pool-deleter/img/schritt-0-ausgangslage.svg)
+
+**Schritt 1 und 2:** `b` gibt seinen alten Puffer an `y` zurück und übernimmt
+dann Puffer und Deleter von `a`. Der Deleter des leeren `a` zeigt weiter auf
+`x`. `a.reset()` ändert nichts.
+
+![Schritt 1](c-pool-deleter/img/schritt-1-move-zuweisung.svg)
+
+**Schritt 3:** `s` und `t` teilen sich einen Kontrollblock auf dem Heap, in
+dem der Deleter liegt.
+
+![Schritt 3](c-pool-deleter/img/schritt-3-shared-ptr.svg)
+
+**Nach dem Block:** Der Puffer ist zurück in `x`. `a` und `b` sind leer, ihre
+Deleter zeigen beide auf `x`.
+
+![Nach Schritt 3](c-pool-deleter/img/schritt-3b-nach-dem-block.svg)
+
+**Schritt 4:** `reset` tauscht nur den Pufferzeiger, nie den Deleter. `a`
+hält einen Puffer aus `y` und will ihn an `x` zurückgeben.
+
+![Schritt 4](c-pool-deleter/img/schritt-4-reset.svg)
+
+**Schritt 5:** `x` meldet den fremden Puffer, `y` verliert ihn für immer.
+Richtig wäre `a = acquire(y);` gewesen.
+
+![Schritt 5](c-pool-deleter/img/schritt-5-ende-main.svg)
+
+</details>
+
 ## Übung
 
 Pfad: [`exercises/03-move`](../../exercises/03-move/). Aufgabenstellung in
