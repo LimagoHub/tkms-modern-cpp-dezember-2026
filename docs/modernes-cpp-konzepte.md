@@ -1033,8 +1033,8 @@ Ausdrücke, die ausdrücklich so markiert sind. Damit kann eine Klasse zwei
 Konstruktoren anbieten, die die Überladungsauflösung auseinanderhält:
 
 ```cpp
-DeviceHandle(const DeviceHandle& o);   // Kopie: o bleibt unverändert
-DeviceHandle(DeviceHandle&& o);        // Move: o darf ausgeräumt werden
+DeviceHandle(const DeviceHandle& other);   // Kopie: other bleibt unverändert
+DeviceHandle(DeviceHandle&& other);        // Move: other darf ausgeräumt werden
 ```
 
 **`std::move` ist ein Cast.** `std::move(x)` ist
@@ -1079,13 +1079,13 @@ Weitere xvalues, die einem im Alltag begegnen:
 **Die beiden Move-Operationen.** Für ein Handle um einen `int`-Deskriptor:
 
 ```cpp
-DeviceHandle(DeviceHandle&& o) noexcept
-    : fd_(std::exchange(o.fd_, -1)) {}             // std::exchange: C++14
+DeviceHandle(DeviceHandle&& other) noexcept
+    : fd_(std::exchange(other.fd_, -1)) {}         // std::exchange: C++14
 
-auto operator=(DeviceHandle&& o) noexcept -> DeviceHandle& {
-    if (this != &o) {
+auto operator=(DeviceHandle&& other) noexcept -> DeviceHandle& {
+    if (this != &other) {
         reset();                                   // eigenen Besitz freigeben
-        fd_ = std::exchange(o.fd_, -1);
+        fd_ = std::exchange(other.fd_, -1);
     }
     return *this;
 }
