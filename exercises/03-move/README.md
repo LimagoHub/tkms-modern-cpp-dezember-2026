@@ -18,6 +18,7 @@ Kommentar.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | Handle im C++98-Stil, Zeiger, `new`/`delete`, ein Deskriptor bleibt offen |
+| [`solution/`](solution/main.cpp) | Verschiebbares Handle, Werte, Rule of Zero im `Bus` |
 
 Beide nutzen die simulierte Geräteschicht [`device.hpp`](start/device.hpp).
 
