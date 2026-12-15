@@ -17,6 +17,7 @@ mit `const`.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | Öffentliche Felder, `init()`, `int` für alles, drei falsche Ausgaben |
+| [`solution/`](solution/main.cpp) | Konstruktor, `enum class`, `std::chrono`, private Felder, `const` |
 
 ## Übung
 
