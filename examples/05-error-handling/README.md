@@ -66,7 +66,7 @@ wissen müssen, um es richtig zu machen? Und in `after`?
 
 ### b-exceptions: Ablauf und Fehlerbehandlung getrennt
 
-Pfad: [`b-exceptions/demo`](b-exceptions/demo/main.cpp), Hüllen in [`raii.hpp`](b-exceptions/demo/raii.hpp)
+Pfad: [`b-exceptions/demo`](b-exceptions/demo/main.cpp), Hüllen in [`raii.hpp`](b-exceptions/demo/raii.hpp), Exceptions in [`errors.hpp`](b-exceptions/demo/errors.hpp)
 
 Dieselbe Aufgabe mit Exceptions. Damit Ablauf und Fehlerbehandlung
 wirklich getrennt sind, prüfen die RAII-Hüllen das Ergebnis der C-Funktion
@@ -86,13 +86,57 @@ auto read_block(int addr) -> int {
 
 `read_all` liest mehrere Sensoren und summiert, ebenfalls ohne Prüfung.
 Behandelt wird an genau einer Stelle, in `main`, die entscheidet, was bei
-einem Fehler zu tun ist:
+einem Fehler zu tun ist.
+
+Damit `main` überhaupt entscheiden kann, muss der Fehler sagen, was
+passiert ist. Ein `std::runtime_error` mit Text sagt das nur einem
+Menschen. Deshalb werfen die Hüllen fachliche Exceptions:
 
 ```text
-gute Sensoren: Summe 5504
-Abbruch: Lesefehler
+std::runtime_error
+└── MeasurementError          alles, was beim Messen schiefgehen kann
+    ├── SensorError           ein Sensor ist betroffen, trägt die Adresse
+    │   └── ChecksumError     Sensor antwortet, Daten sind verfälscht
+    └── BufferExhausted       das System hat keinen Puffer frei
+```
+
+Die Unterscheidung ist eine fachliche, keine technische: Ein Sensorfehler
+betrifft eine Adresse, die Messung könnte ohne sie weitergehen. Ein
+Prüfsummenfehler ist ein Sensorfehler, bei dem ein zweiter Versuch helfen
+kann. Kein freier Puffer betrifft das ganze System. `main` fängt
+gestaffelt, das Spezifische vor dem Allgemeinen, und reagiert je Fall
+anders:
+
+```cpp
+try {
+    std::printf("%-9s: Summe %d\n", m.name, read_all(m.addrs, m.n));
+} catch (const ChecksumError& e) {
+    // Messung wiederholen
+} catch (const SensorError& e) {
+    // Sensor e.address() sperren, Wartung melden
+} catch (const BufferExhausted& e) {
+    // System überlastet, Messung verschieben
+} catch (const MeasurementError& e) {
+    // später hinzugekommene Fehlerarten
+}
+```
+
+```text
+gut      : Summe 5504
+mit 3    : Sensor 3, Geraet antwortet nicht -> Sensor sperren, Wartung melden
+mit 5    : Sensor 5, Lesefehler -> Sensor sperren, Wartung melden
+mit 7    : Sensor 7, Pruefsumme falsch -> Messung wiederholen
+Pool voll: kein Puffer frei -> System ueberlastet, Messung verschieben
 belegt geblieben: Sperren 0, Deskriptoren 0, Puffer 0
 ```
+
+Die Reihenfolge der `catch` zählt: Der erste passende gewinnt. Stünde
+`SensorError` vor `ChecksumError`, käme der zweite nie zum Zug. GCC warnt
+davor (`exception of type 'ChecksumError' will be caught by earlier
+handler`), MSVC mit C4286. Die Hierarchie ist die einzige Vererbung in
+diesem Baustein. Sie dient nicht der Wiederverwendung, sondern dem
+Fangen: Wer nur „Messung kaputt“ wissen will, fängt `MeasurementError`,
+wer die Adresse braucht, `SensorError`.
 
 Der Fehlerpfad für Sensor 5, bei dem `dev.read` wirft:
 
@@ -115,7 +159,7 @@ sequenceDiagram
     deactivate R
     R--xA: Exception, kein return
     A--xM: Exception, read_all bricht ab
-    M->>M: catch: „Abbruch: Lesefehler“
+    M->>M: catch (SensorError): Sensor 5 sperren
 ```
 
 Die Aufräumarbeit ist dieselbe wie in `a-cleanup-cascade/after` bei einem `return`, nur der Weg hinaus ist ein anderer. Würfe dagegen schon der Konstruktor von `Device`, liefe `~Device` nicht: Ein Objekt, dessen Konstruktor nicht fertig geworden ist, wird nicht zerstört. Aufgeräumt würde dann nur `BusLock`, und mehr ist zu diesem Zeitpunkt auch nicht zu tun.
@@ -123,7 +167,7 @@ Die Aufräumarbeit ist dieselbe wie in `a-cleanup-cascade/after` bei einem `retu
 Fragen im Seminar: Wo steht in `b-exceptions` noch ein `if`, das einen
 Fehler erkennt, und warum dort? Und: Was müsste sich ändern, wenn ein
 fehlerhafter Sensor übersprungen statt die ganze Messung abgebrochen werden
-soll?
+soll? Welche Exception darf `read_all` dafür fangen, und welche nicht?
 
 ### c-commit-rollback: Nichts Halbes hinterlassen
 
