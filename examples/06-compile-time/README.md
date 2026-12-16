@@ -137,6 +137,50 @@ nur dann zur Compilezeit ausgewertet, wenn das Ergebnis dort gebraucht wird
 (`static_assert`, Arraygröße, `constexpr`-Variable). Mit Laufzeitargumenten
 läuft sie zur Laufzeit wie jede andere Funktion.
 
+**`constexpr`-Funktionen: was der Standard im Rumpf erlaubt.** C++11:
+ein `return`, Verzweigung nur mit `?:`, Wiederholung nur als Rekursion,
+keine lokalen Variablen, Memberfunktionen sind implizit `const`. C++14:
+lokale Variablen (initialisiert, nicht `static`), `if`, `switch`,
+Schleifen, mehrere `return`, Objekte dürfen verändert werden, das
+implizite `const` fällt weg. C++17: `constexpr`-Lambdas, `if constexpr`,
+schreibender Zugriff auf `std::array`, `std::string_view`. Bis C++17 nie
+erlaubt: `goto`, `try`, `virtual`, `new`, `static`-Variablen,
+uninitialisierte Variablen, Objekte mit eigenem Destruktor. Die
+vollständige Tabelle samt Standardbibliothek und Compilerversionen steht
+im Konzeptheft, Kapitel Compilezeit.
+
+**Das implizite `const` aus C++11.** Wer
+`constexpr auto get(int i) -> unsigned { return d[i]; }` unter C++11
+schreibt, bekommt eine `const`-Memberfunktion. Ab C++14 ist sie es nicht
+mehr, und Aufrufe auf `constexpr`-Objekten brechen beim Umstellen des
+Standards. `const` immer ausschreiben.
+
+**Jede `constexpr`-Funktion braucht ein `static_assert`.** Eine Funktion,
+die nie konstant ausgewertet werden kann (etwa weil sie `printf` aufruft),
+ist nach Standard fehlerhaft, aber ohne Diagnosepflicht. GCC 13 übersetzt
+sie kommentarlos. Erst ein Aufruf im `static_assert` zeigt, ob das
+`constexpr` hält. Derselbe Aufruf findet auch undefined behavior wie
+Überlauf oder Zugriff hinter ein Array, denn zur Compilezeit ist das ein
+Fehler, zur Laufzeit nicht.
+
+**`static constexpr`-Member und der Linker.** Bis C++14 ist ein
+`static constexpr`-Datenmember nur deklariert. Wird er an eine Referenz
+gebunden, etwa in `std::min(n, Uart::fifo_depth)`, meldet der Linker
+`undefined reference`, mit GCC 13 im Debug-Build, mit `-O2` oft nicht. Ab
+C++17 ist der Member implizit `inline`.
+
+**Was GCC kann, kann MSVC nicht unbedingt.** GCC rechnet
+`constexpr double r = std::sqrt(2.0);` als Erweiterung aus, auch mit
+`-pedantic-errors`. Nach Standard ist das bis C++23 nicht erlaubt, MSVC
+lehnt es ab. Die Gegenprobe mit MSVC gehört zu jedem `constexpr`-Code,
+der in den Compiler-Zoo geht.
+
+**Prüfen ohne Exceptions.** Im Fehlerzweig einer `constexpr`-Funktion
+steht ein Aufruf einer gewöhnlichen Funktion, etwa
+`baud == 0 ? (config_fault("baud == 0"), 0u) : ...`. Zur Compilezeit
+wird daraus ein Übersetzungsfehler, zur Laufzeit läuft die
+Fehlerbehandlung. Das geht ab C++11 und mit `-fno-exceptions`.
+
 **Konstanten in Headern.** Eine `constexpr`-Variable im Namensraum hat
 interne Bindung, jede Übersetzungseinheit bekommt eine eigene Kopie. Für
 einfache Werte ist das egal. Wer genau ein Objekt will, schreibt ab C++17

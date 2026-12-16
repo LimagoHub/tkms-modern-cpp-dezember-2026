@@ -1679,6 +1679,75 @@ werden *kann*, wenn ihre Argumente dort bekannt sind. Mit Laufzeitargumenten
 läuft sie wie jede andere Funktion. In C++11 darf der Rumpf nur ein `return`
 enthalten, ab C++14 auch Schleifen, Verzweigungen und lokale Variablen.
 
+**`constexpr`-Memberfunktionen und Literaltypen (C++11).** Auch
+Memberfunktionen und Konstruktoren können `constexpr` sein. Damit lassen
+sich eigene Typen zur Compilezeit anlegen und benutzen, etwa die
+Beschreibung eines Bitfelds in einem Steuerregister:
+
+```cpp
+// C++11: ein einziges return, Rekursion statt Schleife
+constexpr auto low_mask(unsigned width) -> std::uint32_t {
+    return width == 0 ? 0u : (low_mask(width - 1) << 1) | 1u;
+}
+
+struct BitField {
+    unsigned shift;
+    unsigned width;
+    constexpr auto mask() const -> std::uint32_t {
+        return low_mask(width) << shift;
+    }
+    constexpr auto insert(std::uint32_t reg, std::uint32_t value) const
+        -> std::uint32_t {
+        return (reg & ~mask()) | ((value << shift) & mask());
+    }
+};
+
+constexpr BitField baud_sel{4, 3};                 // Bits 6..4
+static_assert(baud_sel.mask() == 0x70u, "Maske falsch");
+```
+
+Ein Typ, dessen Objekte zur Compilezeit existieren dürfen, heißt
+*Literaltyp*. Das sind skalare Typen, Referenzen, Arrays von Literaltypen
+und Klassen, die drei Bedingungen erfüllen: ein trivialer Destruktor
+(bis C++17), mindestens ein `constexpr`-Konstruktor, der kein Kopier- oder
+Move-Konstruktor ist (oder die Klasse ist ein Aggregat wie `BitField`),
+und nur Member und Basisklassen, die selbst Literaltypen sind. Parameter
+und Rückgabetyp einer `constexpr`-Funktion müssen Literaltypen sein. Ab
+C++14 zählt `void` dazu, ab C++17 auch der Typ eines Lambdas.
+
+**Was „zur Compilezeit ausgewertet“ heißt.** Der Compiler führt den Rumpf
+mit einem eingebauten Interpreter aus und prüft dabei jede Operation
+gegen den Standard. Er tut das zwingend nur in Kontexten, die eine
+Konstante verlangen: Initialisierung einer `constexpr`-Variablen,
+`static_assert`, Arraygröße, Template-Argument, `case`-Marke, Wert eines
+Enumerators, `alignas`. Überall sonst ist der Aufruf ein normaler
+Funktionsaufruf. Der Optimierer darf ihn trotzdem vorausberechnen, aber
+dann ohne die Prüfungen.
+
+**Prüfen ohne Exceptions.** Ein Zweig, der zur Compilezeit nicht
+erreicht wird, darf Dinge enthalten, die dort verboten sind. Das nutzt
+man für Argumentprüfungen in Umgebungen ohne Exceptions: Im Fehlerzweig
+steht ein Aufruf einer gewöhnlichen Funktion.
+
+```cpp
+// nicht constexpr: Fehlerbehandlung zur Laufzeit
+void config_fault(const char* why);
+
+constexpr auto divisor(std::uint32_t clk, std::uint32_t baud)
+    -> std::uint32_t {
+    return baud == 0 ? (config_fault("baud == 0"), 0u)
+                     : (clk + baud / 2) / baud;
+}
+constexpr auto uart0_div = divisor(16000000u, 115200u);   // 139
+// constexpr auto bad = divisor(16000000u, 0u);         // Compilefehler
+```
+
+Zur Compilezeit wird aus `baud == 0` ein Übersetzungsfehler, weil der
+Interpreter auf eine Funktion trifft, die er nicht ausführen darf. Zur
+Laufzeit läuft die Fehlerbehandlung. Das geht ab C++11 und auch mit
+`-fno-exceptions`. Wo Exceptions erlaubt sind, steht im Fehlerzweig
+üblicherweise ein `throw`.
+
 **`static_assert` (C++11).** Eine Prüfung, die die Übersetzung abbricht,
 wenn sie nicht hält. Annahmen, die vorher im Kommentar standen („passt in
 ein 16-Bit-Register“, „Frame passt in einen DMA-Block“), werden so zu
@@ -1750,6 +1819,101 @@ weiterzugeben, wie es hereinkam, gibt es `std::forward<T>(arg)` (C++11): ein
 bedingter Cast, der nur dann einen rvalue erzeugt, wenn das Argument ein
 rvalue war. `std::move` castet immer.
 
+**Was im Rumpf erlaubt ist: C++11, C++14, C++17.** Die Regeln für
+`constexpr`-Funktionen haben sich mit jedem Standard geändert. Der
+größte Schritt war C++14 (N3652, „Relaxing constraints on constexpr
+functions“).
+
+| | C++11 | C++14 | C++17 |
+|----------|-----------|-------------|-----------|
+| Rumpf | ein `return`, dazu `static_assert`, `typedef`, `using` | beliebige Anweisungen bis auf die Ausnahmen unten | wie C++14 |
+| Verzweigung, Wiederholung | nur `?:` und Rekursion | `if`, `switch`, Schleifen, mehrere `return` | wie C++14, dazu `if constexpr` |
+| lokale Variablen | keine | Literaltyp, initialisiert, nicht `static` oder `thread_local` | wie C++14 |
+| Objekte verändern | nein | ja, wenn ihre Lebensdauer in derselben Auswertung begonnen hat | wie C++14 |
+| Rückgabetyp `void` | nein | ja | ja |
+| Memberfunktion implizit `const` | ja | nein | nein |
+| Konstruktor | Rumpf leer, alle Member initialisiert | Rumpf mit Anweisungen, alle Member initialisiert | wie C++14 |
+| Lambda | nicht in konstanten Ausdrücken | nicht in konstanten Ausdrücken | implizit `constexpr`, wenn die Regeln erfüllt sind |
+
+In allen drei Standards verboten sind `goto`, `try`-Blöcke, `asm`,
+`virtual`, `new` und `delete` sowie lokale Objekte mit eigenem Destruktor.
+In C++14 und C++17 ist der Rumpf damit durch eine Liste von Verboten
+beschrieben, in C++11 durch eine Liste dessen, was erlaubt ist.
+C++20 lockert weiter (`virtual`, `try`,
+uninitialisierte Variablen, `new` und `delete`, wenn alles in derselben
+Auswertung wieder freigegeben wird, `std::vector` und `std::string`,
+`consteval`, `std::is_constant_evaluated`). Das ist hier nur zur
+Einordnung erwähnt.
+
+**C++11-Stil und C++14-Stil.** Dieselbe Funktion, einmal als Rekursion
+mit einem `return`, einmal als Schleife:
+
+```cpp
+// C++11
+constexpr auto low_mask(unsigned width) -> std::uint32_t {
+    return width == 0 ? 0u : (low_mask(width - 1) << 1) | 1u;
+}
+
+// ab C++14
+constexpr auto low_mask14(unsigned width) -> std::uint32_t {
+    std::uint32_t m = 0;
+    for (unsigned i = 0; i < width; ++i) m = (m << 1) | 1u;
+    return m;
+}
+```
+
+Wer im Compiler-Zoo noch C++11-Toolchains hat, schreibt gemeinsamen Code
+im C++11-Stil. Die Rekursion ist dabei kein Laufzeitproblem: Zur
+Laufzeit wird sie wie jede Rekursion behandelt, zur Compilezeit gilt
+eine Tiefengrenze (GCC: `-fconstexpr-depth`, Voreinstellung 512; MSVC:
+`/constexpr:depth`). Schleifen haben ebenfalls Grenzen (GCC:
+`-fconstexpr-loop-limit`, Voreinstellung 262144 Durchläufe;
+`-fconstexpr-ops-limit` für die Gesamtzahl der Operationen; MSVC:
+`/constexpr:steps`).
+
+**Die Standardbibliothek zieht nach, eine Version später.** Was in einer
+`constexpr`-Funktion aufgerufen wird, muss selbst `constexpr` sein. Die
+Bibliothek ist dabei der Sprache jeweils hinterhergelaufen:
+
+| Ab | in konstanten Ausdrücken nutzbar (Auswahl) |
+|------|------------------------------------------------------|
+| C++11 | `std::numeric_limits<T>::max()` und Verwandte, `std::array::size()`, Konstruktoren von `std::pair`, `std::chrono::duration`-Konstruktoren und `count()` |
+| C++14 | `std::min`, `std::max`, `std::minmax`; lesender Zugriff auf `std::array` (`operator[] const`, `front`, `back`); `std::initializer_list` |
+| C++17 | schreibender Zugriff auf `std::array` und seine Iteratoren; `std::string_view` und `std::char_traits`; `std::size`, `std::data`, `std::empty`; `std::addressof` |
+| erst C++20 | die Algorithmen (`std::fill`, `std::copy`, `std::find`, `std::sort` …), `std::swap`, `std::accumulate` |
+
+Bis C++17 schreibt man deshalb in `constexpr`-Funktionen Schleifen von
+Hand, auch dort, wo man zur Laufzeit einen Algorithmus nähme.
+
+**Welcher Compiler was kann.** Nach den Übersichten auf cppreference und
+bei Microsoft: GCC kann `constexpr` nach C++11 ab 4.6/4.7, die
+C++14-Regeln ab GCC 5, `constexpr`-Lambdas und `if constexpr` ab GCC 7.
+MSVC kann C++11-`constexpr` ab Visual Studio 2015 (19.0), die
+C++14-Regeln ab Visual Studio 2017 (19.10), `constexpr`-Lambdas und
+`if constexpr` ab Visual Studio 2017 15.3 (19.11) mit `/std:c++17`. Bei
+Hersteller-Toolchains für Mikrocontroller entscheidet die zugrunde
+liegende GCC-Version, nicht das Erscheinungsjahr der IDE.
+
+**Standard im Code abfragen.** Das Makro `__cpp_constexpr` sagt, welche
+Regeln gelten: `200704` für C++11, `201304` für C++14, `201603` für
+C++17 (mit `constexpr`-Lambdas). `__cplusplus` ist bei MSVC ohne die
+Option `/Zc:__cplusplus` immer `199711L` und taugt dort nicht für diese
+Unterscheidung.
+
+**`constexpr` gehört zur Schnittstelle.** Wer eine Funktion `constexpr`
+macht, erlaubt Aufrufern, sie in `static_assert` und Arraygrößen zu
+verwenden. Nimmt man das später zurück, bricht deren Code. Die
+Definition muss außerdem überall sichtbar sein, wo zur Compilezeit
+ausgewertet wird: `constexpr`-Funktionen sind implizit `inline` und
+stehen im Header, nicht in einer `.cpp`-Datei.
+
+**RAII-Typen sind keine Literaltypen.** Bis C++17 darf ein Literaltyp
+keinen selbstgeschriebenen Destruktor haben. Ein Dateihandle, eine Sperre
+oder ein Socket-Wrapper aus dem Kapitel RAII kann deshalb nie ein
+`constexpr`-Objekt sein. Das ist kein Mangel: Ressourcen gibt es erst zur
+Laufzeit. Zur Compilezeit stehen Beschreibungen, also Adressen,
+Bitfelder, Teiler, Tabellen.
+
 ## Fallstricke
 
 **Klammern in Makros.** `#define FRAME_SIZE 4 + 60` ergibt mit
@@ -1773,12 +1937,111 @@ Entscheidung und gehört mit `std::lround` (C++11) in den Code.
 Ergebnis in einem Kontext gebraucht wird, der eine Konstante verlangt.
 Wer es erzwingen will, weist an eine `constexpr`-Variable zu.
 
+**Aus C++11 nach C++14: das implizite `const` fällt weg.** In C++11 ist
+eine `constexpr`-Memberfunktion automatisch `const`, ab C++14 nicht mehr.
+Code, der unter C++11 baut, bricht beim Umstellen des Standards:
+
+```cpp
+struct Regs {
+    unsigned d[4];
+    // in C++11 implizit const, ab C++14 nicht mehr
+    constexpr auto get(int i) -> unsigned { return d[i]; }
+};
+constexpr Regs r{{1, 2, 3, 4}};
+static_assert(r.get(1) == 2, "");   // C++11 ok, ab C++14: Fehler,
+                                    // get() ist nicht mehr const
+```
+
+Abhilfe: `const` immer ausschreiben. Dann bedeutet der Code in allen
+Standards dasselbe.
+
+**C++14 erlaubt Schleifen, aber `std::array` noch nicht beschreiben.**
+`table[i] = c;` mit einem `std::array` in einer `constexpr`-Funktion ist
+in C++14 ein Fehler, weil der nicht-konstante `operator[]` erst in C++17
+`constexpr` wurde. Unter C++14 hilft eine eigene Struktur mit einem
+C-Array als Member.
+
+**`static constexpr`-Member und der Linker (C++11/14).** Ein
+`static constexpr`-Datenmember ist bis C++14 nur deklariert, nicht
+definiert. Solange man nur seinen Wert benutzt, fällt das nicht auf.
+Bindet man ihn an eine Referenz, etwa mit `std::min(n,
+Uart::fifo_depth)` (Parameter `const T&`), braucht es eine Definition,
+sonst meldet der Linker `undefined reference`. Mit GCC 13 tritt das im
+Debug-Build auf, mit `-O2` oft nicht, weil der Aufruf weg-optimiert wird.
+Abhilfe: in genau einer `.cpp` `constexpr std::size_t
+Uart::fifo_depth;` definieren. Ab C++17 sind `static constexpr`-Member
+implizit `inline`, und das Problem verschwindet.
+
+**GCC rechnet mehr als der Standard erlaubt.** GCC akzeptiert
+`constexpr double r = std::sqrt(2.0);`, auch mit `-pedantic-errors`, weil
+viele Funktionen aus `<cmath>` bei GCC eingebaute Funktionen sind. Nach
+Standard ist das bis C++23 nicht erlaubt, und MSVC lehnt es ab. Was mit
+GCC baut, ist also noch nicht portabel. Die MSVC-Gegenprobe findet das.
+
+**Eine `constexpr`-Funktion, die nie konstant sein kann, baut trotzdem.**
+`constexpr auto log_and_return(int x) -> int { return std::printf("x"),
+x; }` ist nach C++11 bis C++20 fehlerhaft („ill-formed, no diagnostic
+required“), GCC 13 übersetzt es aber ohne Meldung, auch mit
+`-Winvalid-constexpr`. Der Fehler kommt erst, wenn jemand die Funktion in
+einem konstanten Ausdruck aufruft. Daraus folgt eine Regel: Jede
+`constexpr`-Funktion bekommt mindestens ein `static_assert`, das sie
+aufruft. Das ist ein Test, der beim Übersetzen läuft. Bei Templates gilt
+dasselbe noch stärker: Eine Instanz, die die Regeln nicht erfüllt, ist
+still eine gewöhnliche Funktion.
+
+**Undefined behavior wird nur zur Compilezeit zum Fehler.** `scale(3000)`
+mit `x * 1000000` in `int` läuft über. In `constexpr int a =
+scale(3000);` meldet GCC `overflow in constant expression`, ein Zugriff
+hinter das Ende eines Arrays wird ebenso gemeldet. Derselbe Aufruf mit
+einem Laufzeitargument ist undefined behavior ohne jede Meldung. Das
+`static_assert` aus dem vorigen Punkt prüft deshalb auch auf undefined
+behavior, aber nur für die Argumente, die darin stehen.
+
+**Uninitialisierte lokale Variablen.** `int r; r = x;` ist in einer
+`constexpr`-Funktion bis C++17 ein Fehler, auch wenn `r` vor dem Lesen
+einen Wert bekommt. `int r = 0;` schreiben. Bei Konstruktoren gilt
+dasselbe für Member: Jeder Member muss initialisiert werden, sonst ist
+der Konstruktor nicht `constexpr`.
+
+**Keine `static`-Variablen im Rumpf.** Eine Tabelle oder ein Zähler als
+`static` innerhalb der Funktion ist bis C++20 verboten. Die Tabelle wird
+eine `constexpr`-Variable außerhalb, ein Zähler hat in einer
+`constexpr`-Funktion nichts verloren.
+
+**Verwendet vor der Definition.** Eine `constexpr`-Funktion, die nur
+deklariert ist, kann noch nicht ausgewertet werden. `constexpr int n =
+frame_len(60);` vor der Definition von `frame_len` ist ein Fehler, auch
+wenn die Definition drei Zeilen später kommt.
+
+**`const` ist nicht `constexpr`.** `const int n = 8;` ist aus
+historischen Gründen (C++98) in konstanten Ausdrücken nutzbar,
+`const double d = 8.0;` nicht, und `const int m = read_config();` auch
+nicht. Wer eine Compilezeitkonstante meint, schreibt `constexpr`, dann
+meldet der Compiler, wenn es keine ist.
+
+**`constexpr` bei Zeigern gilt für den Zeiger.** `constexpr int* p =
+&y;` ist ein konstanter Zeiger auf ein veränderliches `int`, also
+`int* const`. Für einen Zeiger auf Konstantes: `constexpr const char*
+name = "uart0";`.
+
+**Gleitkomma zur Compilezeit muss nicht gleich Laufzeit sein.** Der
+Standard garantiert nicht, dass eine Gleitkommarechnung beim Übersetzen
+dasselbe Ergebnis liefert wie auf dem Zielsystem. Beim Cross-Compilieren
+für eine FPU mit anderen Einstellungen oder mit `-ffast-math` kann das
+letzte Bit abweichen. Für Registerwerte und Tabellen ist
+Ganzzahlarithmetik die sichere Wahl.
+
 ## Merksatz
 
 > Was zur Übersetzungszeit feststeht, gehört in die Sprache und nicht in
 > den Präprozessor: `constexpr` statt `#define`, `static_assert` statt
 > Kommentar, Template statt `void*`. Dann kann der Compiler prüfen, was
 > vorher nur gehofft wurde.
+
+> Eine `constexpr`-Funktion ist ein Angebot an den Compiler, kein Befehl.
+> Erst ein `static_assert` macht daraus eine Prüfung. Was im Rumpf stehen
+> darf, bestimmt der Standard, mit dem der älteste Compiler im Zoo
+> übersetzt.
 
 \newpage
 
