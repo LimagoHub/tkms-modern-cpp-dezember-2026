@@ -108,7 +108,7 @@ Frage im Seminar: Ist `adjust` ein Setter? Was unterscheidet es von
 ### d-virtual-in-constructor: „Wir brauchen init(), weil der Konstruktor virtuell aufrufen muss“
 
 Pfad: [`d-virtual-in-constructor/before`](d-virtual-in-constructor/before/main.cpp),
-[`d-virtual-in-constructor/after-argument`](d-virtual-in-constructor/after-argument/main.cpp),
+[`d-virtual-in-constructor/after-arg`](d-virtual-in-constructor/after-arg/main.cpp),
 [`d-virtual-in-constructor/after-factory`](d-virtual-in-constructor/after-factory/main.cpp)
 
 Dieses Beispiel benutzt Vererbung, obwohl das Seminar sie sonst meidet. Es
@@ -136,7 +136,7 @@ nachholt, mit den bekannten Folgen aus `a-init-method`:
 
 (Ausgabe gekürzt, die Konstruktorzeile erscheint für jedes Gerät.)
 
-**Variante 1, `after-argument`: Nach oben reichen statt nach unten fragen.**
+**Variante 1, `after-arg`: Nach oben reichen statt nach unten fragen.**
 Meist wollte die Basis nicht Verhalten, sondern Daten: eine Adresse, eine
 Puffergröße, einen Namen. Die berechnet die abgeleitete Klasse und gibt sie
 dem Basis-Konstruktor als Argument:

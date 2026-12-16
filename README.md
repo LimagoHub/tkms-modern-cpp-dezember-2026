@@ -501,7 +501,7 @@ Ausführlich, mit Stolpersteinen und Diskussionspunkten: [`examples/04-types-inv
 
 ### Anhang zu types-invariants: Virtuelle Aufrufe im Konstruktor
 
-Zum Nachlesen, ohne Übung. Der Anhang beantwortet einen Einwand aus dem Seminar: „Wir brauchen `init()`, weil die Basisklasse beim Erzeugen virtuelle Funktionen aufrufen muss.“ Er benutzt deshalb Vererbung, die das Seminar sonst meidet. Code: [`examples/04-types-invariants/d-virtual-in-constructor`](examples/04-types-invariants/d-virtual-in-constructor/) mit den Teilprojekten `before`, `after-argument` und `after-factory`.
+Zum Nachlesen, ohne Übung. Der Anhang beantwortet einen Einwand aus dem Seminar: „Wir brauchen `init()`, weil die Basisklasse beim Erzeugen virtuelle Funktionen aufrufen muss.“ Er benutzt deshalb Vererbung, die das Seminar sonst meidet. Code: [`examples/04-types-invariants/d-virtual-in-constructor`](examples/04-types-invariants/d-virtual-in-constructor/) mit den Teilprojekten `before`, `after-arg` und `after-factory`.
 
 #### Das Problem
 
@@ -519,7 +519,7 @@ Das Problem ist echt, aber `init()` ist nicht die einzige Lösung, sondern meist
 
 #### Variante 1: Nach oben reichen statt nach unten fragen
 
-Meist will die Basis kein Verhalten, sondern Daten: eine Adresse, eine Puffergröße, einen Namen. Die berechnet die abgeleitete Klasse und gibt sie dem Basis-Konstruktor als Argument ([`after-argument`](examples/04-types-invariants/d-virtual-in-constructor/after-argument/main.cpp)):
+Meist will die Basis kein Verhalten, sondern Daten: eine Adresse, eine Puffergröße, einen Namen. Die berechnet die abgeleitete Klasse und gibt sie dem Basis-Konstruktor als Argument ([`after-arg`](examples/04-types-invariants/d-virtual-in-constructor/after-arg/main.cpp)):
 
 ```cpp
 class Uart final : public Device {

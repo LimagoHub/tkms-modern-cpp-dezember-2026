@@ -1,4 +1,4 @@
-// after-argument: Die Basis fragt nicht nach unten, die abgeleitete Klasse
+// after-arg: Die Basis fragt nicht nach unten, die abgeleitete Klasse
 // reicht nach oben. Was frueher virtuell abgefragt wurde (das Registerfenster),
 // berechnet Uart und gibt es dem Konstruktor von Device als Argument. Device
 // braucht dafuer keine virtuelle Funktion mehr.

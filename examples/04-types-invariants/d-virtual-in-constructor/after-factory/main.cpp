@@ -32,7 +32,7 @@ public:
     }
 
 protected:
-    explicit Device(RegisterWindow window) : window_{window} {}   // wie after-argument
+    explicit Device(RegisterWindow window) : window_{window} {}   // wie after-arg
     ~Device() = default;                                    // nicht ueber Device* loeschen
     Device(Device&&) = default;                             // verschiebbar fuer optional, nicht kopierbar
     auto operator=(Device&&) -> Device& = default;
