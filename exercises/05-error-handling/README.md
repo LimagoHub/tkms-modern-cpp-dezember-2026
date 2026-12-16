@@ -18,6 +18,7 @@ festgeschrieben hat, bricht ihr Destruktor ab.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | Fehlerbehandlung im C-Stil, eine Sperre und ein Schreibvorgang bleiben offen |
+| [`solution/`](solution/main.cpp) | `BusLock`, `FlashTransaction`, Fehler als `enum class`, ohne Exceptions |
 
 Alle drei nutzen die simulierte Flash-Schicht [`flash.hpp`](start/flash.hpp).
 
