@@ -18,6 +18,7 @@ keine Zahlen.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | Konfiguration über Makros, drei falsche Werte, eine ungültige Parität |
+| [`solution/`](solution/main.cpp) | `constexpr`, `constexpr`-Funktionen, `enum class`, `static_assert` |
 
 ## Übung
 
