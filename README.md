@@ -499,6 +499,102 @@ Ein PWM-Ausgang mit öffentlichen Feldern, `init()` und `int` für alles liefert
 
 Ausführlich, mit Stolpersteinen und Diskussionspunkten: [`examples/04-types-invariants/README.md`](examples/04-types-invariants/README.md).
 
+### Anhang zu types-invariants: Virtuelle Aufrufe im Konstruktor
+
+Zum Nachlesen, ohne Übung. Der Anhang beantwortet einen Einwand aus dem Seminar: „Wir brauchen `init()`, weil die Basisklasse beim Erzeugen virtuelle Funktionen aufrufen muss.“ Er benutzt deshalb Vererbung, die das Seminar sonst meidet. Code: [`examples/04-types-invariants/d-virtual-in-constructor`](examples/04-types-invariants/d-virtual-in-constructor/) mit den Teilprojekten `before`, `after-argument` und `after-factory`.
+
+#### Das Problem
+
+Eine Basisklasse `Device` will im Konstruktor wissen, welches Registerfenster das Gerät belegt, und es danach testen. Beides hängt vom Gerät ab, also ist es virtuell. Im Konstruktor der Basis ist der Aufruf aber nicht polymorph: Während `Device::Device()` läuft, ist das Objekt ein `Device`. Der `Uart`-Teil existiert noch nicht, seine Member sind noch nicht initialisiert. Der Aufruf landet in `Device::region()`. Wäre die Funktion pure virtual, wäre es undefined behavior, in der Praxis meist ein Abbruch mit „pure virtual function call“. Das gilt in C++98 genauso wie in C++17.
+
+```cpp
+Device() : base_(0), ready_(false) {
+    std::printf("region() = 0x%08X\n", region());   // Device::region(), nicht Uart::region()
+}
+```
+
+Die klassische Antwort ist `init()`, das Fenster und Selbsttest nach dem Konstruktor nachholt. Damit hat jedes Gerät zwei Zustände, und jeder Aufrufer muss wissen, in welchem es ist. In `before` ignoriert einer das Ergebnis von `init()`, ein anderer vergisst den Aufruf, und beides fällt erst bei `write` auf.
+
+Das Problem ist echt, aber `init()` ist nicht die einzige Lösung, sondern meistens die schlechteste. Es gibt zwei bessere.
+
+#### Variante 1: Nach oben reichen statt nach unten fragen
+
+Meist will die Basis kein Verhalten, sondern Daten: eine Adresse, eine Puffergröße, einen Namen. Die berechnet die abgeleitete Klasse und gibt sie dem Basis-Konstruktor als Argument ([`after-argument`](examples/04-types-invariants/d-virtual-in-constructor/after-argument/main.cpp)):
+
+```cpp
+class Uart final : public Device {
+public:
+    Uart(UartPort port, std::uint32_t baud) : Device{window_for(port)}, baud_{baud} {
+        // Device ist fertig, baud_ ist gesetzt: hier ist alles Geraetespezifische erlaubt
+    }
+private:
+    static constexpr auto window_for(UartPort port) -> RegisterWindow;
+    std::uint32_t baud_;
+};
+```
+
+`window_for` ist `static` (oder eine freie Funktion), weil sie vor dem Konstruktor von `Device` läuft und kein Member von `Uart` anfassen darf. `Device` hat danach keine virtuelle Funktion mehr und einen `protected` Konstruktor, der die Invariante vollständig herstellt. Was nur `Uart` tun kann, steht im Rumpf des `Uart`-Konstruktors. Der läuft, wenn die Basis fertig ist.
+
+Grenze: Das funktioniert, solange nichts davon scheitern kann. Ein Konstruktor ohne Exceptions hat keinen Weg, einen Fehler zu melden.
+
+#### Variante 2: Zwei Phasen, aber versteckt
+
+Wenn nach der Konstruktion wirklich etwas Polymorphes laufen muss, das scheitern kann, bleibt es bei zwei Schritten. Den zweiten macht aber nicht mehr der Aufrufer, sondern eine Fabrik, und die gibt nur fertige Objekte heraus ([`after-factory`](examples/04-types-invariants/d-virtual-in-constructor/after-factory/main.cpp)):
+
+```cpp
+class Device {
+public:
+    template <class D, class... Args>
+    [[nodiscard]] static auto create(Args&&... args) -> std::optional<D> {
+        D dev(std::forward<Args>(args)...);
+        if (!dev.start()) return std::nullopt;   // dev ist fertig: probe() ist polymorph
+        return std::optional<D>{std::move(dev)};
+    }
+private:
+    auto start() -> bool;                  // gemeinsamer Ablauf, frueher init()
+    virtual auto probe() -> bool = 0;      // geraetespezifisch, kann scheitern
+};
+
+class Uart final : public Device {
+    friend class Device;                   // nur Device::create darf konstruieren
+    Uart(UartPort port, std::uint32_t baud);
+    auto probe() -> bool override;
+};
+```
+
+`start()` und `probe()` sind privat, der Konstruktor von `Uart` auch. Außerhalb von `create` gibt es kein ungestartetes `Uart`. Der Aufrufer sieht nur das Ergebnis:
+
+```cpp
+if (const auto debug = Device::create<Uart>(UartPort::usart1, 115200u)) {
+    debug->write("start");
+}
+```
+
+Kein Heap: Das Objekt liegt im `std::optional`. Dafür muss `D` verschiebbar sein, deshalb hat `Device` einen geschützten `= default`-Move-Konstruktor und einen geschützten, nicht virtuellen Destruktor (nicht über `Device*` löschen). Wer stattdessen `std::unique_ptr<D>` zurückgibt, braucht keinen Move, aber dynamische Allokation.
+
+Sprachmittel: variadische Templates und `std::forward` (C++11, siehe Anhang zu move), `std::optional`, `[[nodiscard]]` und `std::is_base_of_v` (C++17). In C++14 geht dasselbe mit einem eigenen Ergebnistyp oder `std::unique_ptr` statt `optional`.
+
+#### Was man wissen muss
+
+- Entscheidungsregel: Zuerst Variante 1. Variante 2 nur, wenn nach der Konstruktion etwas Polymorphes laufen muss **und** scheitern kann. Was nicht scheitern kann und nur die abgeleitete Klasse betrifft, gehört in deren Konstruktor.
+- Die Reihenfolge der Konstruktion ist fest: erst die Basen, dann die Member in Deklarationsreihenfolge, dann der Rumpf. Erst im Rumpf der am weitesten abgeleiteten Klasse ist das ganze Objekt da.
+- Der Destruktor ist das Spiegelbild: Im Destruktor der Basis ist der abgeleitete Teil schon zerstört, virtuelle Aufrufe landen wieder in der Basis.
+- Die Fabrik ist zugleich der Weg, Konstruktionsfehler ohne Exceptions zu melden. Das ist Baustein 05.
+
+#### Fallstricke
+
+**Indirekte Aufrufe.** Ruft der Basis-Konstruktor eine nicht-virtuelle Hilfsfunktion auf, die ihrerseits virtuell aufruft, passiert dasselbe, nur schwerer zu sehen.
+
+**CRTP hilft nicht.** `static_cast<Derived*>(this)->region()` im Basis-Konstruktor ruft zwar die abgeleitete Funktion auf, aber auf einem Objekt, das noch nicht konstruiert ist. Das ist undefined behavior, sobald sie einen Member liest.
+
+**`std::make_unique` und `optional::emplace` sehen private Konstruktoren nicht.** Die Fabrik muss selbst konstruieren, wie in `after-factory`, oder einen Passkey-Typ übergeben, den nur sie erzeugen kann.
+
+**Die Fabrik ruft `start()` nicht.** Dann ist es wieder `init()`, nur an anderer Stelle. Der zweite Schritt gehört in genau eine Funktion, und die ist der einzige Weg zum Objekt.
+
+#### Merksatz
+
+Im Konstruktor gibt es noch keine abgeleitete Klasse. Was sie beitragen muss, reicht sie als Argument hoch, oder eine Fabrik ruft es nachher auf.
+
 ## 05 error-handling
 
 ### Worum es geht

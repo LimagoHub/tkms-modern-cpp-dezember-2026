@@ -105,6 +105,104 @@ Reihenfolge prüft und `350` an Stelle 1 ablehnt.
 Frage im Seminar: Ist `adjust` ein Setter? Was unterscheidet es von
 `void set_point(int i, int v) { raw_[i] = v; }`?
 
+### d-virtual-in-constructor: „Wir brauchen init(), weil der Konstruktor virtuell aufrufen muss“
+
+Pfad: [`d-virtual-in-constructor/before`](d-virtual-in-constructor/before/main.cpp),
+[`d-virtual-in-constructor/after-argument`](d-virtual-in-constructor/after-argument/main.cpp),
+[`d-virtual-in-constructor/after-factory`](d-virtual-in-constructor/after-factory/main.cpp)
+
+Dieses Beispiel benutzt Vererbung, obwohl das Seminar sie sonst meidet. Es
+beantwortet einen Einwand aus dem Seminar, und der kommt aus Code mit
+Gerätehierarchien.
+
+Der Einwand ist berechtigt: Im Konstruktor der Basisklasse ist ein
+virtueller Aufruf nicht polymorph. Während `Device::Device()` läuft, ist
+das Objekt ein `Device`. Der `Uart`-Teil existiert noch nicht, seine Member
+sind noch nicht initialisiert. Der Aufruf landet in `Device::region()`; wäre
+die Funktion pure virtual, wäre es undefined behavior (in der Praxis meist
+ein Abbruch mit „pure virtual function call“). Das gilt in C++98 genauso wie
+heute. Daraus folgt aber nicht `init()`, sondern eine von zwei Lösungen.
+
+In `before` fragt der Konstruktor von `Device` das Registerfenster virtuell
+ab und bekommt 0. Deshalb gibt es `init()`, das Fenster und Selbsttest
+nachholt, mit den bekannten Folgen aus `a-init-method`:
+
+```text
+  im Konstruktor von Device: region() = 0x00000000
+  [0x40011000] 'start' gesendet
+  [0x40004400] 'AT' verworfen, nicht initialisiert
+  [0x00000000] 'ping' verworfen, nicht initialisiert
+```
+
+(Ausgabe gekürzt, die Konstruktorzeile erscheint für jedes Gerät.)
+
+**Variante 1, `after-argument`: Nach oben reichen statt nach unten fragen.**
+Meist wollte die Basis nicht Verhalten, sondern Daten: eine Adresse, eine
+Puffergröße, einen Namen. Die berechnet die abgeleitete Klasse und gibt sie
+dem Basis-Konstruktor als Argument:
+
+```cpp
+class Uart final : public Device {
+public:
+    Uart(UartPort port, std::uint32_t baud) : Device{window_for(port)}, baud_{baud} {
+        // Device ist fertig: hier ist alles Geraetespezifische erlaubt
+    }
+private:
+    static constexpr auto window_for(UartPort port) -> RegisterWindow;
+};
+```
+
+`window_for` ist `static`, weil sie vor dem Konstruktor von `Device` läuft
+und deshalb kein Member von `Uart` anfassen darf. `Device` hat danach keine
+virtuelle Funktion mehr. Was nur `Uart` tun kann, steht im Rumpf des
+`Uart`-Konstruktors; der läuft, wenn die Basis fertig ist. Das funktioniert,
+solange nichts davon scheitern kann.
+
+**Variante 2, `after-factory`: Zwei Phasen, aber versteckt.** Wenn nach der
+Konstruktion wirklich etwas Polymorphes laufen muss, das scheitern kann (hier
+ein geräteabhängiger Loopback-Test), bleibt es bei zwei Schritten. Den
+zweiten macht aber nicht mehr der Aufrufer, sondern eine Fabrik, und die
+gibt nur fertige Objekte heraus:
+
+```cpp
+template <class D, class... Args>
+[[nodiscard]] static auto create(Args&&... args) -> std::optional<D> {
+    D dev(std::forward<Args>(args)...);
+    if (!dev.start()) return std::nullopt;   // jetzt ist probe() polymorph
+    return std::optional<D>{std::move(dev)};
+}
+```
+
+`start()` ist der gemeinsame Ablauf, der früher `init()` hieß, und ruft die
+virtuelle `probe()` auf. Beide sind privat, der Konstruktor von `Uart` auch
+(`friend class Device`). Damit gibt es außerhalb von `create` kein
+ungestartetes `Uart`. Ausgabe:
+
+```text
+  Device: Takt fuer 0x40011000 eingeschaltet
+  Uart: Loopback bei 115200 Baud ok
+  [0x40011000] 'start' gesendet
+  Device: Takt fuer 0x40004400 eingeschaltet
+  Uart: Loopback bei 9600 Baud ohne Antwort
+  usart2: kein Geraet, nichts zu senden
+```
+
+Sprachmittel: variadische Templates und `std::forward` (C++11),
+`std::optional`, `[[nodiscard]]` und `std::is_base_of_v` (C++17). Kein Heap:
+Das Objekt liegt im `optional`. Dafür muss `D` verschiebbar sein, deshalb
+hat `Device` einen geschützten `= default`-Move-Konstruktor. Wer stattdessen
+`std::unique_ptr<D>` zurückgibt, braucht keinen Move, aber dynamische
+Allokation.
+
+Entscheidungsregel: Zuerst Variante 1. Variante 2 nur, wenn nach der
+Konstruktion etwas Polymorphes laufen muss **und** scheitern kann. Kann es
+nicht scheitern und ist nur abgeleitet, gehört es in den Konstruktor der
+abgeleiteten Klasse.
+
+Frage im Seminar: In `before` hat `Uart` einen Member `base_addr_`. Was
+stünde darin, wenn der Aufruf im Konstruktor von `Device` doch bei
+`Uart::region()` ankäme?
+
 ## Übung
 
 Pfad: [`exercises/04-types-invariants`](../../exercises/04-types-invariants/). Aufgabenstellung in
@@ -147,6 +245,21 @@ nicht berührt. Nicht, um einen Compilefehler loszuwerden.
 Schreibarbeit.** Wenn jeder Setter jeden Wert annimmt, schützt er keine
 Invariante.
 
+**Virtuelle Aufrufe im Konstruktor und im Destruktor.** Beide sind nicht
+polymorph: im Konstruktor, weil der abgeleitete Teil noch nicht existiert,
+im Destruktor der Basis, weil er schon zerstört ist. Indirekt gilt das auch:
+Ruft der Basis-Konstruktor eine nicht-virtuelle Funktion auf, die ihrerseits
+virtuell aufruft, passiert dasselbe, nur schwerer zu sehen.
+
+**CRTP hilft nicht.** `static_cast<Derived*>(this)->region()` im
+Basis-Konstruktor ruft zwar die abgeleitete Funktion auf, aber auf einem
+Objekt, das noch nicht konstruiert ist. Das ist undefined behavior, sobald
+sie einen Member liest.
+
+**`std::make_unique` und `optional::emplace` sehen private Konstruktoren
+nicht.** Die Fabrik muss selbst konstruieren (wie in `after-factory`) oder
+einen Passkey-Typ übergeben, den nur sie erzeugen kann.
+
 ## Diskussionspunkte
 
 **„Getter und Setter für alles, das ist Objektorientierung.“** Kapselung
@@ -167,6 +280,13 @@ für die Microsoft-x64-ABI erwartet, weil Strukturen von 4 Bytes im Register
 ein Hardware-Register abbildet, hat keine Invariante, die der Code
 herstellen könnte. Die Invariante gehört eine Schicht darüber, in den Typ,
 der das Register benutzt.
+
+**„Wir brauchen `init()`, weil die Basis im Konstruktor virtuell aufrufen
+muss.“** Das Problem ist echt, die Lösung nicht. `init()` verschiebt die
+Invariante vom Typ in die Disziplin jedes Aufrufers. Mit Variante 1 braucht
+die Basis den virtuellen Aufruf nicht mehr, mit Variante 2 macht die Fabrik
+den zweiten Schritt, und zwar immer. Wer ein `Uart` in der Hand hat, hat
+ein gestartetes. Siehe `d-virtual-in-constructor`.
 
 **Die Abschlussfrage für den Baustein:** Such in deinem Projekt eine Klasse
 mit `init()`. Was passiert, wenn man sie vorher benutzt, und wo steht das?
