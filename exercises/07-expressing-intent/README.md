@@ -20,6 +20,7 @@ mit einer Zahl daneben.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | C-Array, Zeiger plus Anzahl, vier Indexschleifen, ein falsches Ergebnis; `span.hpp` liegt bei |
+| [`solution/`](solution/main.cpp) | `std::array`, `Span<const Event>`, `count_if`, `accumulate`, `is_sorted`, `find_if` rückwärts |
 
 ## Übung
 
