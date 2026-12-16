@@ -1731,7 +1731,7 @@ steht ein Aufruf einer gewöhnlichen Funktion.
 
 ```cpp
 // nicht constexpr: Fehlerbehandlung zur Laufzeit
-void config_fault(const char* why);
+auto config_fault(const char* why) -> void;
 
 constexpr auto divisor(std::uint32_t clk, std::uint32_t baud)
     -> std::uint32_t {
