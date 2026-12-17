@@ -34,5 +34,3 @@ Siehe [`examples/01-ownership-raii/README.md`](../../examples/01-ownership-raii/
 - Wie lange hat Schritt 1 gedauert, wie lange Schritt 3?
 - Wie viele Zeilen ändern sich beim vierten Fehlerausgang, alt gegen neu?
 - Aufgabe 2: Welche der fünf Spezialfunktionen braucht der Stapel wirklich?
-  Mit `std::array` als Member würde die Rule of zero genügen, bis auf eine
-  Kleinigkeit: Ohne eigenen Move behält die Quelle ihren alten Index.
