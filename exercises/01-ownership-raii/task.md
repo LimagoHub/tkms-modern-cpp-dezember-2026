@@ -60,10 +60,10 @@ Erst lesen, dann bauen (Schritt 1).
 
 # Übung 01, Aufgabe 2: Stapel fester Größe
 
-**Ausgangslage.** In `start-stapel/` steht das Gerüst einer Klasse
-`Stack<T, Size>` (Datei `stapel.hpp`) und ein Testtreiber (`main.cpp`).
-Die Methoden sind Platzhalter, damit das Projekt von Anfang an baut.
-Der Treiber meldet deshalb zunächst eine Reihe von `FEHLER`.
+**Ausgangslage.** Es gibt keinen Startcode. Du baust die Klasse von Grund auf.
+Lege dafür ein eigenes Teilprojekt an, z. B. `exercises/01-ownership-raii/stapel/`,
+mit `CMakeLists.txt` und `CMakePresets.json` aus `templates/` und einer `main.cpp`,
+in der du deine Klasse ausprobierst.
 
 **Aufgabe:**
 
@@ -81,21 +81,20 @@ Der Treiber meldet deshalb zunächst eine Reihe von `FEHLER`.
 3. Schreibe die fünf Spezialfunktionen aus (Rule of five): Destruktor,
    Copy-Konstruktor, Copy-Zuweisung, Move-Konstruktor, Move-Zuweisung.
    Nach einem move soll die Quelle ein leerer Stapel sein.
+4. Baue die Klasse danach auf die Rule of zero um: `Stack` deklariert keine
+   der fünf Spezialfunktionen mehr, und nach einem move ist die Quelle
+   trotzdem leer. Tipp: Das Verhalten „nach move auf 0“ gehört nicht in
+   `Stack`, sondern in einen eigenen kleinen Typ für den Index.
 
-Fertig bist du, wenn jede Zeile `ok` meldet und die letzte `fehler: 0` lautet.
-`main.cpp` bleibt unverändert.
+Prüfe in deiner `main.cpp` mindestens: neuer Stapel ist leer, Reihenfolge
+von `pop`, beide Exceptions, Kopie ist unabhängig vom Original, nach move
+ist die Quelle leer.
 
 **Fragen zum Nachdenken:**
 
-- Welche der fünf Funktionen musst du wirklich selbst schreiben, und welche
-  kann `= default` übernehmen? Was würde passieren, wenn du gar keine der
-  fünf deklarierst (Rule of zero)?
+- Welche der fünf Funktionen musst du in Schritt 3 wirklich selbst schreiben,
+  und welche kann `= default` übernehmen?
 - Welche Anforderungen stellt `std::array<T, Size>` an `T`? Was heißt das
   für einen Typ ohne Default-Konstruktor?
 - `pop()` gibt das Element per Wert zurück. Warum trennt `std::stack`
   stattdessen `top()` und `pop()`?
-
-## Bauen
-
-`start-stapel/` in CLion öffnen und mit dem Preset `mingw-debug` bauen.
-Die Lösung liegt in `solution-stapel/`.

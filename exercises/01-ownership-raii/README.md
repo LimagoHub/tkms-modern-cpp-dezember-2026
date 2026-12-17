@@ -20,8 +20,6 @@ Ausgänge mehr, an denen man etwas vergessen kann.
 | [`start/`](start/main.cpp) | Ausgangscode, klassischer Stil, ein Fehlerausgang lässt etwas offen |
 | [`solution/`](solution/main.cpp) | Lösung mit `DevicePtr` und `FilePtr` |
 | [`solution-zusatz/`](solution-zusatz/main.cpp) | Lösung Zusatz 2: eigene RAII-Klasse für einen `int`-Deskriptor |
-| [`start-stapel/`](start-stapel/stapel.hpp) | Aufgabe 2: Gerüst für einen Stapel fester Größe mit Testtreiber |
-| [`solution-stapel/`](solution-stapel/stapel.hpp) | Lösung Aufgabe 2: `Stack<T, Size>` auf `std::array`, `StapelException`, Rule of five |
 
 ## Übung
 
