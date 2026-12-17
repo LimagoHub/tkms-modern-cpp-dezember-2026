@@ -21,6 +21,7 @@ Ausgänge mehr, an denen man etwas vergessen kann.
 | [`solution/`](solution/main.cpp) | Lösung mit `DevicePtr` und `FilePtr` |
 | [`solution-zusatz/`](solution-zusatz/main.cpp) | Lösung Zusatz 2: eigene RAII-Klasse für einen `int`-Deskriptor |
 | [`start-stapel/`](start-stapel/main.cpp) | Aufgabe 2: leeres CMake-Projekt für den Stapel |
+| [`solution-stapel/`](solution-stapel/stapel.hpp) | Lösung Aufgabe 2, Schritte 1 bis 3: `Stack<T, Size>` auf `std::array`, `StapelException`, Rule of five |
 
 ## Übung
 
