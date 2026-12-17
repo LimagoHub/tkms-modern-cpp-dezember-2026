@@ -20,6 +20,7 @@ selben Objekt. Wer einen Thread startet, besitzt ihn.
 | Verzeichnis | Inhalt |
 |---|---|
 | [`start/`](start/main.cpp) | `volatile`-Zähler für beide Kanäle, `lock`/`unlock` von Hand mit Fehlerpfad, `os_thread_join` fehlt im Fehlerpfad |
+| [`solution/`](solution/main.cpp) | Zähler pro Kanal, `EventLog` mit `lock_guard`, `JoiningThread` |
 
 ## Übung
 
