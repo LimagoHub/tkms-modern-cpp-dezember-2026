@@ -9,10 +9,14 @@
 #define SQUARE(x) ((x) * (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+
+
 static int reads = 0;
 int read_sensor() { return 20 + ++reads; }
 
 int main() {
+
+
     unsigned char ring[2 * FRAME_SIZE];
     std::printf("Ringpuffer fuer 2 Frames: %zu Bytes (erwartet 128)\n", sizeof ring);
 

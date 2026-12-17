@@ -10,7 +10,7 @@ int save_records(int slot, const flash::Record* r, int n) {
     for (int i = 0; i < n; ++i) {
         if (flash::write(h, r[i]) < 0) {
             flash::bus_unlock();
-            return -2;
+            // return -2;
         }
     }
     flash::commit(h);

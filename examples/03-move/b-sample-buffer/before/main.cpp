@@ -23,7 +23,7 @@ public:
         init_from(o);
         return *this;
     }
-    SampleBuffer& operator=(SampleBuffer&& o) {
+    SampleBuffer& operator=(SampleBuffer&& o)  {
         data_ = o.data_; cap_ = o.cap_; size_ = o.size_; // alter data_ geht verloren
         o.data_ = nullptr; o.cap_ = 0; o.size_ = 0;
         return *this;
