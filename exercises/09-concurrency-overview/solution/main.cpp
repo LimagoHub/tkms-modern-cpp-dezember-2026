@@ -35,8 +35,7 @@ private:
 
 class JoiningThread {
 public:
-    template <typename F>
-    explicit JoiningThread(F&& f) : t_{std::forward<F>(f)} {}
+    explicit JoiningThread(std::thread t) : t_{std::move(t)} {}
     ~JoiningThread() { if (t_.joinable()) t_.join(); }
     JoiningThread(JoiningThread&&) noexcept = default;
 private:
@@ -62,10 +61,10 @@ enum class Result { ok, channel2_not_ready };
 auto run_acquisition(bool channel2_ok, EventLog& log,
                        std::array<Channel, 2>& channels) -> Result {
     channels = {Channel{1}, Channel{2}};
-    JoiningThread t1{[&] { sample_channel(channels[0], log); }};
+    JoiningThread t1{std::thread{[&] { sample_channel(channels[0], log); }}};
     if (!channel2_ok)
         return Result::channel2_not_ready;        // t1 wird eingesammelt
-    JoiningThread t2{[&] { sample_channel(channels[1], log); }};
+    JoiningThread t2{std::thread{[&] { sample_channel(channels[1], log); }}};
     return Result::ok;                            // t2, dann t1
 }
 

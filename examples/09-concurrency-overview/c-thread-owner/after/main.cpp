@@ -8,8 +8,9 @@
 
 class JoiningThread {
 public:
-    template <typename F>
-    explicit JoiningThread(F&& f) : t_{std::forward<F>(f)} {}
+    // Uebernimmt einen fertigen Thread. Ab hier ist die Huelle fuer das
+    // join zustaendig, wie ein unique_ptr fuer das delete.
+    explicit JoiningThread(std::thread t) : t_{std::move(t)} {}
     ~JoiningThread() { if (t_.joinable()) t_.join(); }
 
     // Verschieben ja, Kopieren nein. Copy-Operationen sind durch den
@@ -28,9 +29,9 @@ struct Capture {
 enum class CaptureResult { ok, sensor_not_ready };
 
 auto run_capture(Capture& c, bool sensor_ok) -> CaptureResult {
-    JoiningThread worker{[&c] {
+    JoiningThread worker{std::thread{[&c] {
         for (int i = 0; i < samples_per_run; ++i) ++c.samples;
-    }};
+    }}};
     if (!sensor_ok)
         return CaptureResult::sensor_not_ready;   // worker wird eingesammelt
     return CaptureResult::ok;                     // hier auch
