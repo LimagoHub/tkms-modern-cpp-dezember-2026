@@ -60,10 +60,9 @@ Erst lesen, dann bauen (Schritt 1).
 
 # Übung 01, Aufgabe 2: Stapel fester Größe
 
-**Ausgangslage.** Es gibt keinen Startcode. Du baust die Klasse von Grund auf.
-Lege dafür ein eigenes Teilprojekt an, z. B. `exercises/01-ownership-raii/stapel/`,
-mit `CMakeLists.txt` und `CMakePresets.json` aus `templates/` und einer `main.cpp`,
-in der du deine Klasse ausprobierst.
+**Ausgangslage.** In `start-stapel/` liegt ein leeres CMake-Projekt: nur eine
+leere `main`. Du baust die Klasse von Grund auf und probierst sie in `main.cpp`
+aus. Ob die Klasse in einem eigenen Header steht, entscheidest du.
 
 **Aufgabe:**
 
@@ -98,3 +97,7 @@ ist die Quelle leer.
   für einen Typ ohne Default-Konstruktor?
 - `pop()` gibt das Element per Wert zurück. Warum trennt `std::stack`
   stattdessen `top()` und `pop()`?
+
+## Bauen
+
+`start-stapel/` in CLion öffnen und mit dem Preset `mingw-debug` bauen.
