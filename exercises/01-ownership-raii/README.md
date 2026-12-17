@@ -20,6 +20,8 @@ Ausgänge mehr, an denen man etwas vergessen kann.
 | [`start/`](start/main.cpp) | Ausgangscode, klassischer Stil, ein Fehlerausgang lässt etwas offen |
 | [`solution/`](solution/main.cpp) | Lösung mit `DevicePtr` und `FilePtr` |
 | [`solution-zusatz/`](solution-zusatz/main.cpp) | Lösung Zusatz 2: eigene RAII-Klasse für einen `int`-Deskriptor |
+| [`start-stapel/`](start-stapel/stapel.hpp) | Aufgabe 2: Gerüst für einen Stapel fester Größe mit Testtreiber |
+| [`solution-stapel/`](solution-stapel/stapel.hpp) | Lösung Aufgabe 2: `Stack<T, Size>` auf `std::array`, `StapelException`, Rule of five |
 
 ## Übung
 
@@ -33,3 +35,6 @@ Siehe [`examples/01-ownership-raii/README.md`](../../examples/01-ownership-raii/
 
 - Wie lange hat Schritt 1 gedauert, wie lange Schritt 3?
 - Wie viele Zeilen ändern sich beim vierten Fehlerausgang, alt gegen neu?
+- Aufgabe 2: Welche der fünf Spezialfunktionen braucht der Stapel wirklich?
+  Mit `std::array` als Member würde die Rule of zero genügen, bis auf eine
+  Kleinigkeit: Ohne eigenen Move behält die Quelle ihren alten Index.

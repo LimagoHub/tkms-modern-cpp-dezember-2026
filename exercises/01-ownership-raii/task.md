@@ -55,3 +55,47 @@ Die simulierte API oben in `main.cpp` bleibt unverändert.
 `start/` in CLion öffnen (*File → Open*, das Verzeichnis `start` wählen) und mit
 dem Preset `mingw-debug` bauen.
 Erst lesen, dann bauen (Schritt 1).
+
+---
+
+# Übung 01, Aufgabe 2: Stapel fester Größe
+
+**Ausgangslage.** In `start-stapel/` steht das Gerüst einer Klasse
+`Stack<T, Size>` (Datei `stapel.hpp`) und ein Testtreiber (`main.cpp`).
+Die Methoden sind Platzhalter, damit das Projekt von Anfang an baut.
+Der Treiber meldet deshalb zunächst eine Reihe von `FEHLER`.
+
+**Aufgabe:**
+
+1. Schreibe einen Stapel mit fester Kapazität als Klassen-Template
+   `template <typename T, std::size_t Size> class Stack`:
+   - parameterloser Konstruktor,
+   - `push(const T&)`, `pop()`, `full()`, `empty()`,
+   - als Speicher ein `std::array<T, Size>` (C++11), keine dynamische
+     Allokation,
+   - ein Index, der immer auf das **nächste freie Feld** zeigt.
+     Leer und voll ergeben sich allein aus diesem Index.
+2. `push` auf einen vollen und `pop` auf einen leeren Stapel lösen eine
+   `StapelException` aus. Leite sie von `std::runtime_error` ab. Ein
+   gescheiterter Aufruf darf den Stapel nicht verändern.
+3. Schreibe die fünf Spezialfunktionen aus (Rule of five): Destruktor,
+   Copy-Konstruktor, Copy-Zuweisung, Move-Konstruktor, Move-Zuweisung.
+   Nach einem move soll die Quelle ein leerer Stapel sein.
+
+Fertig bist du, wenn jede Zeile `ok` meldet und die letzte `fehler: 0` lautet.
+`main.cpp` bleibt unverändert.
+
+**Fragen zum Nachdenken:**
+
+- Welche der fünf Funktionen musst du wirklich selbst schreiben, und welche
+  kann `= default` übernehmen? Was würde passieren, wenn du gar keine der
+  fünf deklarierst (Rule of zero)?
+- Welche Anforderungen stellt `std::array<T, Size>` an `T`? Was heißt das
+  für einen Typ ohne Default-Konstruktor?
+- `pop()` gibt das Element per Wert zurück. Warum trennt `std::stack`
+  stattdessen `top()` und `pop()`?
+
+## Bauen
+
+`start-stapel/` in CLion öffnen und mit dem Preset `mingw-debug` bauen.
+Die Lösung liegt in `solution-stapel/`.
