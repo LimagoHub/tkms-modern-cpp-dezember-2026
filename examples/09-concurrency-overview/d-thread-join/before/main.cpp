@@ -30,4 +30,7 @@ int main() {
     std::thread katze{Animal{"miau"}};
     katze.join();
     std::thread maus{Animal{"piep"}};
+
+
+
 }   // hund und maus sind noch joinable: std::terminate

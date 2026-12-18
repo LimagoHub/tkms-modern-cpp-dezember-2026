@@ -23,7 +23,10 @@ private:
     std::string sound_;
 };
 
+void f(int x) {};
+
 auto main() -> int {
+    std::thread t{f, 10};
     std::thread hund{Animal{"wau"}};
     std::thread katze{Animal{"miau"}};
     katze.join();
